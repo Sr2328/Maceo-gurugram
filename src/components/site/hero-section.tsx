@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
    HERO_CUTOUT: your background-removed building image (transparent PNG or WebP),
    saved in /public/images/maceo/. Wide towers work best.
 ------------------------------------------------------------------- */
-const HERO_CUTOUT = "/images/maceo/maceo-building.png";
+const HERO_CUTOUT = "/Hero-cutout.png";
 const HERO_ALT = "TARC Maceo residential towers in Sector 91, Gurugram";
 
 const PHONE = "+917838544277";
