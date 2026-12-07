@@ -7,6 +7,7 @@ import { ResidencesSection } from "@/components/site/residence-section";
 import { PopularChoiceSection } from "@/components/site/popular-choice-section";
 import { AmenitiesSection } from "@/components/site/amenities-section";
 import { GallerySection } from "@/components/site/gallery-section";
+import { HowBuyingWorksSection } from "@/components/site/how-buying-works-section";
 import { SiteHeader } from "@/components/site/site-header";
 import { TopBar } from "@/components/site/top-bar";
 import { heroImage } from "@/lib/maceo-content";
@@ -99,6 +100,7 @@ function Index() {
         <AmenitiesSection />
         {/* Next: Amenities, Steps, EMI, Location, FAQ, Contact. Add each here as it is built. */}
         <GallerySection />
+        <HowBuyingWorksSection />
       </main>
     </div>
   );
