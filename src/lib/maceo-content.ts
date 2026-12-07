@@ -68,6 +68,7 @@ export const bookingHref = `https://wa.me/917838544277?text=${encodeURIComponent
 export const navItems = [
   { label: "Residences", href: "#overview" },
   { label: "Amenities", href: "#amenities" },
+  { label: "Gallery", href: "#gallery" },
   { label: "Calculator", href: "#calculator" },
   { label: "Location", href: "#location" },
   { label: "FAQ", href: "#faq" },
