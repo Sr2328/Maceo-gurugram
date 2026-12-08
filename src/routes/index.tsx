@@ -8,9 +8,12 @@ import { PopularChoiceSection } from "@/components/site/popular-choice-section";
 import { AmenitiesSection } from "@/components/site/amenities-section";
 import { GallerySection } from "@/components/site/gallery-section";
 import { HowBuyingWorksSection } from "@/components/site/how-buying-works-section";
+import { LocationSection } from "@/components/site/location-section";
+import { FaqSection } from "@/components/site/faq-section";
 import { SiteHeader } from "@/components/site/site-header";
 import { TopBar } from "@/components/site/top-bar";
 import { heroImage } from "@/lib/maceo-content";
+import { SiteFooter } from "@/components/site/site-footer";
 
 /* TODO: replace with your real domain before launch (used for canonical, og:url, og:image). */
 const SITE_URL = "https://www.example.com";
@@ -101,7 +104,11 @@ function Index() {
         {/* Next: Amenities, Steps, EMI, Location, FAQ, Contact. Add each here as it is built. */}
         <GallerySection />
         <HowBuyingWorksSection />
+        <LocationSection />
+        <FaqSection />
+        <SiteFooter />
       </main>
+
     </div>
   );
 }

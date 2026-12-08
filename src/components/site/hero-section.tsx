@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useReducedMotion } from "motion/react";
-import { ArrowUpRight, Check, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ArrowUpRight, MapPin, MessageCircle, Phone } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -10,11 +10,17 @@ import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------
    All hero content lives in this file.
-   HERO_CUTOUT: your background-removed building image (transparent PNG or WebP),
-   saved in /public/images/maceo/. Wide towers work best.
+   HERO_BG is the 2400 x 1200 image (white top, red band, towers standing on it).
+   Save it as /public/images/maceo/hero-bg.webp (an optimised copy is included).
+   Facts about the image the layout relies on:
+   - the top 50% is pure white, so it melts into the page
+   - the red band starts at exactly 50% height
+   - the towers fill about 19% to 78% of the width, leaving red strips at both sides
 ------------------------------------------------------------------- */
-const HERO_CUTOUT = "/Hero-cutout.png";
+const HERO_BG = "/hero-bg.webp";
 const HERO_ALT = "TARC Maceo residential towers in Sector 91, Gurugram";
+const BAND_TOP = "#d6382f"; // colours sampled from the image so the blocks below blend in
+const BAND_BOTTOM = "#c5362e";
 
 const PHONE = "+917838544277";
 const WHATSAPP_NUMBER = "917838544277";
@@ -23,7 +29,6 @@ const LEAD_ENDPOINT = ""; // Formspree / Web3Forms / Apps Script URL. Empty = th
 const EYEBROW = "Sector 91, Gurugram";
 const COPY = "Generous homes, open lawns and the quiet presence of water, all in a community ready to welcome you.";
 const HEADLINE = ["Live in", "open air."];
-const TRUST = ["OC received", "HRERA registered", "Freehold", "Ready to move"];
 const INTERESTS = ["2 BHK", "3 BHK", "3 BHK + Study + Servant", "4 BHK + Servant", "Penthouse", "Not sure yet"];
 
 /* ------------------------------------------------------------------ */
@@ -41,11 +46,12 @@ function LeadForm({ nameRef }: { nameRef: React.RefObject<HTMLInputElement | nul
   const [error, setError] = useState("");
   const openedAt = useRef(Date.now());
   const field =
-    "w-full rounded-xl border border-border bg-secondary px-4 py-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus-visible:ring-2 focus-visible:ring-ring/40";
+    "w-full rounded-xl border border-border bg-secondary px-4 py-2.5 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus-visible:ring-2 focus-visible:ring-ring/40";
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
     if (data.get("company")) return; // honeypot
     const phone = String(data.get("phone") ?? "").replace(/[\s-]/g, "");
     if (!/^(\+?91)?[6-9]\d{9}$/.test(phone)) {
@@ -69,7 +75,7 @@ function LeadForm({ nameRef }: { nameRef: React.RefObject<HTMLInputElement | nul
       });
       if (!response.ok) throw new Error("bad response");
       setStatus("sent");
-      event.currentTarget.reset();
+      form.reset();
     } catch {
       window.open(wa(message), "_blank");
       setStatus("whatsapp");
@@ -77,7 +83,7 @@ function LeadForm({ nameRef }: { nameRef: React.RefObject<HTMLInputElement | nul
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-3">
+    <form onSubmit={onSubmit} noValidate className="grid gap-2.5">
       <input ref={nameRef} name="name" required placeholder="Your name" autoComplete="name" className={field} />
       <input name="phone" required type="tel" inputMode="tel" placeholder="Mobile number" autoComplete="tel" className={field} />
       <select name="interest" aria-label="Interested in" defaultValue={INTERESTS[0]} className={field}>
@@ -86,7 +92,7 @@ function LeadForm({ nameRef }: { nameRef: React.RefObject<HTMLInputElement | nul
         ))}
       </select>
       <input name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-      <p aria-live="polite" className={cn("min-h-4 text-xs", error || status === "error" ? "text-destructive" : "text-muted-foreground")}>
+      <p aria-live="polite" className={cn("min-h-4 text-xs leading-snug", error || status === "error" ? "text-destructive" : "text-muted-foreground")}>
         {error ||
           (status === "sent" && "Thank you. We will call you back soon.") ||
           (status === "whatsapp" && "WhatsApp opened with your details. Send the message and we will reply.") ||
@@ -95,7 +101,7 @@ function LeadForm({ nameRef }: { nameRef: React.RefObject<HTMLInputElement | nul
       <button
         type="submit"
         disabled={status === "sending"}
-        className="group inline-flex min-h-12 items-center justify-between gap-3 rounded-full bg-foreground p-1.5 pl-6 text-sm font-semibold text-background transition-colors hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+        className="group inline-flex min-h-12 items-center justify-between gap-3 rounded-full bg-foreground p-1.5 pl-5 text-sm font-semibold text-background transition-colors hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
       >
         {status === "sending" ? "Sending…" : "Request a call back"}
         <span className="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground transition-colors group-hover:bg-background group-hover:text-primary">
@@ -112,8 +118,7 @@ export function HeroSection() {
   const nameRef = useRef<HTMLInputElement | null>(null);
 
   const focusForm = () => {
-    const form = document.getElementById("hero-form");
-    form?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+    document.getElementById("hero-form")?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
     window.setTimeout(() => nameRef.current?.focus({ preventScroll: true }), reducedMotion ? 0 : 500);
   };
 
@@ -123,61 +128,52 @@ export function HeroSection() {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia(hero);
 
-    mm.add({ desktop: "(min-width: 1024px)" }, (ctx) => {
-      const { desktop } = ctx.conditions as { desktop: boolean };
+    mm.add({ wide: "(min-width: 1280px)" }, (ctx) => {
+      const { wide } = ctx.conditions as { wide: boolean };
       const range = { trigger: hero, start: "top top", end: "bottom top" } as const;
 
       /* ---------- Intro ---------- */
       gsap
         .timeline({ defaults: { ease: "power4.out" }, delay: 0.05 })
-        .from("[data-hero-band]", { scaleY: 0, transformOrigin: "50% 100%", duration: 1.2, ease: "power3.inOut" }, 0)
-        .from("[data-wordmark-letter]", { yPercent: 115, duration: 1.3, stagger: 0.08 }, 0.15)
-        .from("[data-by]", { autoAlpha: 0, x: -14, duration: 0.8 }, 0.9)
-        .from("[data-hero-top] > *", { autoAlpha: 0, y: 16, duration: 0.8, stagger: 0.1 }, 0.5)
+        .from("[data-wordmark-letter]", { yPercent: 115, duration: 1.3, stagger: 0.08 }, 0.1)
+        .from("[data-by]", { autoAlpha: 0, x: -14, duration: 0.8 }, 0.8)
+        .from("[data-hero-top] > *", { autoAlpha: 0, y: 16, duration: 0.8, stagger: 0.1 }, 0.45)
+        .from("[data-stage-band]", { scaleY: 0, transformOrigin: "50% 100%", duration: 1.4, ease: "power3.inOut" }, 0.3)
         .fromTo(
-          "[data-building]",
-          { clipPath: "inset(100% 0% 0% 0%)", y: 90, scale: 0.96 },
-          { clipPath: "inset(0% 0% 0% 0%)", y: 0, scale: 1, duration: 1.7, ease: "power4.out" },
-          0.35,
+          "[data-stage-img]",
+          { clipPath: "inset(100% 0% 0% 0%)", scale: 1.1 },
+          { clipPath: "inset(0% 0% 0% 0%)", scale: 1, duration: 1.8, ease: "power4.out" },
+          0.3,
         )
         .from("[data-headline-word]", { yPercent: 115, duration: 1.05, stagger: 0.09 }, 1)
         .from("[data-left-fade]", { autoAlpha: 0, y: 18, duration: 0.8, stagger: 0.09 }, 1.15)
-        .from("[data-form-card]", { autoAlpha: 0, x: desktop ? 60 : 0, y: desktop ? 0 : 40, duration: 1.1 }, 1.1)
-        .from("[data-trust]", { autoAlpha: 0, y: 12, duration: 0.6, stagger: 0.07 }, 1.5);
+        .from("[data-form-card]", { autoAlpha: 0, x: wide ? 60 : 0, y: wide ? 0 : 40, duration: 1.1 }, 1.1);
 
       /* ---------- Scroll: wordmark letters drift apart, rises and softens ---------- */
       gsap.to("[data-wordmark-row]", {
-        columnGap: desktop ? "0.12em" : "0.05em",
+        columnGap: wide ? "0.12em" : "0.05em",
         ease: "none",
         scrollTrigger: { ...range, end: "bottom 35%", scrub: 0.6 },
       });
       gsap.to("[data-wordmark]", {
-        yPercent: desktop ? -22 : -12,
+        yPercent: wide ? -22 : -12,
         opacity: 0.25,
         ease: "none",
         scrollTrigger: { ...range, end: "bottom 45%", scrub: 0.6 },
       });
 
-      /* ---------- Scroll: the towers push up and grow ---------- */
-      gsap.to("[data-building-scroll]", {
-        y: desktop ? -110 : -40,
-        scale: desktop ? 1.1 : 1.05,
+      /* ---------- Scroll: the whole scene pushes toward you ---------- */
+      gsap.to("[data-stage-scroll]", {
+        scale: wide ? 1.08 : 1.05,
         transformOrigin: "50% 100%",
         ease: "none",
         scrollTrigger: { ...range, scrub: 0.7 },
       });
 
-      /* ---------- Scroll: the red band slides up behind the towers ---------- */
-      gsap.to("[data-hero-band]", {
-        yPercent: desktop ? -14 : -6,
-        ease: "none",
-        scrollTrigger: { ...range, scrub: true },
-      });
-
       /* ---------- Scroll: side content lifts at different speeds ---------- */
-      gsap.to("[data-left-scroll]", { y: desktop ? -60 : -20, ease: "none", scrollTrigger: { ...range, scrub: 0.6 } });
-      gsap.to("[data-form-scroll]", { y: desktop ? -90 : -30, ease: "none", scrollTrigger: { ...range, scrub: 0.8 } });
-      gsap.to("[data-hero-top]", { y: desktop ? -40 : -16, autoAlpha: 0.2, ease: "none", scrollTrigger: { ...range, end: "bottom 50%", scrub: 0.6 } });
+      gsap.to("[data-left-scroll]", { y: wide ? -50 : -16, ease: "none", scrollTrigger: { ...range, scrub: 0.6 } });
+      gsap.to("[data-form-scroll]", { y: wide ? -80 : -24, ease: "none", scrollTrigger: { ...range, scrub: 0.8 } });
+      gsap.to("[data-hero-top]", { y: wide ? -40 : -16, autoAlpha: 0.2, ease: "none", scrollTrigger: { ...range, end: "bottom 50%", scrub: 0.6 } });
     });
 
     void document.fonts?.ready.then(() => ScrollTrigger.refresh());
@@ -185,140 +181,132 @@ export function HeroSection() {
   }, [reducedMotion]);
 
   return (
-    <section id="top" ref={heroRef} aria-label="TARC Maceo, Sector 91, Gurugram" className="relative scroll-mt-24 overflow-x-clip bg-background pt-28 sm:pt-32">
+    <section id="top" ref={heroRef} aria-label="TARC Maceo, Sector 91, Gurugram" className="relative scroll-mt-24 overflow-x-clip bg-background pt-24 sm:pt-28">
       {/* ---------- White top: wordmark left, copy right ---------- */}
-      <div className="mx-auto grid max-w-[96rem] gap-6 px-5 sm:px-8 lg:grid-cols-[1fr_auto] lg:items-start lg:px-14">
-        <div data-wordmark className="flex items-start gap-3 sm:gap-5">
+      <div className="relative z-20 mx-auto grid max-w-[90rem] gap-5 px-5 sm:px-8 lg:grid-cols-[1fr_auto] lg:items-center lg:px-14">
+        {/* font size is set once here (in em the rest scales from it) */}
+        <div data-wordmark className="flex items-start text-[clamp(4rem,11vw,11rem)] leading-none">
           <span
             data-wordmark-row
             aria-hidden="true"
-            className="flex select-none gap-0 text-[clamp(5.5rem,17vw,16rem)] font-semibold leading-[0.9] tracking-[-0.06em] text-primary"
+            className="flex select-none gap-0 font-semibold leading-[0.9] tracking-[-0.06em] text-primary"
           >
             {"Maceo".split("").map((letter, index) => (
-              <span key={`${letter}-${index}`} className="inline-block overflow-hidden pb-[0.06em]">
+              /* right padding stops the mask from clipping the curve of the letter; the negative margin keeps the spacing unchanged */
+              <span key={`${letter}-${index}`} className="-mr-[0.08em] inline-block overflow-hidden pb-[0.08em] pr-[0.08em]">
                 <span data-wordmark-letter className="inline-block">
                   {letter}
                 </span>
               </span>
             ))}
           </span>
-          <span data-by className="mt-[0.6em] text-sm font-semibold uppercase leading-tight tracking-wide sm:text-lg md:text-2xl">
+          {/* top of "BY TARC" lines up with the top of the o (x-height), right beside it */}
+          <span
+            data-by
+            className="ml-[0.1em] mt-[0.3em] text-[max(0.16em,0.8rem)] font-semibold uppercase leading-[1.15] tracking-wide text-foreground"
+          >
             by<br />TARC
           </span>
         </div>
 
-        <div data-hero-top className="max-w-sm lg:pt-6 lg:text-right">
-          <p className="mb-3 flex items-center gap-2 text-sm font-semibold lg:justify-end">
+        <div data-hero-top className="max-w-md lg:text-right">
+          <p className="mb-2.5 flex items-center gap-2 text-sm font-semibold lg:justify-end">
             <MapPin aria-hidden="true" className="size-4 shrink-0 text-primary" />
             {EYEBROW}
           </p>
-          <p className="text-sm font-medium leading-relaxed text-muted-foreground sm:text-base">{COPY}</p>
+          <p className="text-balance text-sm font-medium leading-relaxed text-muted-foreground sm:text-base">{COPY}</p>
         </div>
       </div>
       <h1 className="sr-only">TARC Maceo, Sector 91, Gurugram. Live in open air.</h1>
 
-      {/* ---------- Stage: towers stand on the red band, content sits on the band at the sides ---------- */}
-      <div className="relative mt-2 lg:-mt-6">
-        {/* desktop band behind the whole row */}
-        <div
-          data-hero-band
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 top-[30%] hidden bg-gradient-to-b from-primary via-primary to-[oklch(0.5_0.19_28)] lg:block"
-        />
+      {/* ---------- Stage: the image is the background; content sits on its red strips ---------- */}
+      <div className="relative z-10 mt-4 sm:-mt-[4vw] xl:-mt-[8vw]">
+        <div data-stage-scroll className="relative isolate xl:mx-auto xl:w-[80vw] xl:max-w-[92rem]">
+          {/* wide screens: the red band continues beside the image. It sits inside this wrapper, so it
+              scales and moves together with the image and no seam can ever appear */}
+          <div
+            data-stage-band
+            aria-hidden="true"
+            className="absolute bottom-0 left-1/2 -z-10 hidden h-1/2 w-screen -translate-x-1/2 xl:block"
+            style={{ background: `linear-gradient(to bottom, ${BAND_TOP}, ${BAND_BOTTOM})` }}
+          />
+          <img
+            data-stage-img
+            src={HERO_BG}
+            alt={HERO_ALT}
+            width={2400}
+            height={1200}
+            fetchPriority="high"
+            decoding="async"
+            onLoad={refreshTriggers}
+            onError={hideBroken}
+            draggable={false}
+            className="block aspect-[4/3] w-full object-cover object-bottom sm:aspect-[16/9] xl:aspect-[2/1]"
+          />
+        </div>
 
-        <div className="relative z-10 mx-auto max-w-[96rem] lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.75fr)_minmax(0,0.9fr)] lg:items-end lg:gap-6 lg:px-14 lg:pb-12">
-          {/* towers (centre on desktop, first on mobile) with their own band on phones */}
-          <div className="relative px-5 sm:px-8 lg:order-2 lg:px-0">
-            <div
-              data-hero-band
-              aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 top-[42%] bg-primary lg:hidden"
-            />
-            <div data-building-scroll className="relative mx-auto w-full max-w-[60rem] lg:-mb-2">
-              <div data-building className="flex items-end justify-center">
-                <img
-                  src={HERO_CUTOUT}
-                  alt={HERO_ALT}
-                  fetchPriority="high"
-                  decoding="async"
-                  onLoad={refreshTriggers}
-                  onError={hideBroken}
-                  draggable={false}
-                  className="max-h-[78svh] w-full object-contain object-bottom"
-                />
-              </div>
+        {/* phones and tablets: a red block under the image that continues its colour.
+            wide screens (xl): the children are placed on the red strips beside the towers */}
+        <div
+          className="px-5 pb-10 pt-6 text-primary-foreground sm:px-8 xl:contents"
+          style={{ background: `linear-gradient(to bottom, ${BAND_TOP}, ${BAND_BOTTOM})` }}
+        >
+          {/* left strip: headline + CTAs */}
+          <div data-left-scroll className="xl:absolute xl:bottom-[7%] xl:left-[2.5vw] xl:w-[clamp(14rem,19vw,19rem)]">
+            <p className="text-4xl font-semibold leading-[1] tracking-[-0.04em] sm:text-5xl xl:text-[clamp(1.9rem,2.7vw,3rem)]" aria-hidden="true">
+              {HEADLINE.map((line) => (
+                <span key={line} className="block overflow-hidden pb-[0.1em]">
+                  <span data-headline-word className="inline-block">
+                    {line}
+                  </span>
+                </span>
+              ))}
+            </p>
+            <div data-left-fade className="mt-5 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={focusForm}
+                className="group inline-flex min-h-12 items-center gap-3 rounded-full bg-background p-1.5 pr-5 text-sm font-semibold text-foreground transition-colors hover:bg-foreground hover:text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground">
+                  <ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:rotate-45" />
+                </span>
+                Book a visit
+              </button>
+              <a
+                href={`tel:${PHONE}`}
+                aria-label="Call TARC Maceo"
+                className="grid size-11 place-items-center rounded-full border border-primary-foreground/60 transition-colors hover:bg-background hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Phone aria-hidden="true" className="size-4" />
+              </a>
+              <a
+                href={wa("Hello, I'd like to know more about TARC Maceo, Sector 91, Gurugram.")}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="WhatsApp TARC Maceo"
+                className="grid size-11 place-items-center rounded-full border border-primary-foreground/60 transition-colors hover:bg-background hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <MessageCircle aria-hidden="true" className="size-4" />
+              </a>
             </div>
           </div>
 
-          {/* phones: one coral block under the towers. desktop: its children join the 3-column row */}
-          <div className="bg-gradient-to-b from-primary to-[oklch(0.5_0.19_28)] px-5 pb-10 pt-2 text-primary-foreground sm:px-8 lg:contents">
-            {/* left: headline + CTAs + trust */}
-            <div data-left-scroll className="lg:order-1 lg:px-0 lg:pb-2">
-              <p className="text-4xl font-semibold leading-[1] tracking-[-0.04em] sm:text-5xl xl:text-6xl" aria-hidden="true">
-                {HEADLINE.map((line) => (
-                  <span key={line} className="block overflow-hidden pb-[0.1em]">
-                    <span data-headline-word className="inline-block">
-                      {line}
-                    </span>
-                  </span>
-                ))}
-              </p>
-              <div data-left-fade className="mt-6 flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={focusForm}
-                  className="group inline-flex min-h-12 items-center gap-3 rounded-full bg-background p-1.5 pr-6 text-sm font-semibold text-foreground transition-colors hover:bg-foreground hover:text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <span className="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground">
-                    <ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:rotate-45" />
-                  </span>
-                  Book a site visit
-                </button>
-                <a
-                  href={`tel:${PHONE}`}
-                  aria-label="Call TARC Maceo"
-                  className="grid size-12 place-items-center rounded-full border border-primary-foreground/60 transition-colors hover:bg-background hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <Phone aria-hidden="true" className="size-4" />
-                </a>
-                <a
-                  href={wa("Hello, I'd like to know more about TARC Maceo, Sector 91, Gurugram.")}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="WhatsApp TARC Maceo"
-                  className="grid size-12 place-items-center rounded-full border border-primary-foreground/60 transition-colors hover:bg-background hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <MessageCircle aria-hidden="true" className="size-4" />
-                </a>
-                <a href="#residences" className="px-2 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  Explore residences
-                </a>
-              </div>
-              <ul data-left-fade className="mt-6 grid grid-cols-2 gap-x-4 gap-y-2 text-sm font-medium">
-                {TRUST.map((item) => (
-                  <li key={item} data-trust className="flex items-center gap-2">
-                    <Check aria-hidden="true" className="size-4 shrink-0" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* right: lead form in the corner */}
-            <div data-form-scroll className="mt-8 lg:order-3 lg:mt-0 lg:justify-self-end">
-              <div
-                id="hero-form"
-                data-form-card
-                className="mx-auto w-full max-w-md scroll-mt-28 rounded-[1.75rem] bg-background p-5 text-foreground shadow-[0_28px_70px_-28px_rgba(0,0,0,0.5)] sm:p-6 lg:mx-0 lg:w-[19.5rem] xl:w-[21rem]"
-              >
-                <h2 className="text-xl font-semibold tracking-[-0.02em]">Book a site visit</h2>
-                <p className="mb-4 mt-1 text-sm text-muted-foreground">Leave your number and we will call you back.</p>
-                <LeadForm nameRef={nameRef} />
-              </div>
+          {/* right strip: lead form */}
+          <div data-form-scroll className="mt-8 xl:absolute xl:bottom-[6%] xl:right-[2.5vw] xl:mt-0">
+            <div
+              id="hero-form"
+              data-form-card
+              className="mx-auto w-full max-w-md scroll-mt-28 rounded-[1.75rem] bg-background p-5 text-foreground shadow-[0_28px_70px_-28px_rgba(0,0,0,0.55)] sm:p-6 xl:mx-0 xl:w-[17rem] xl:p-5 2xl:w-[19rem]"
+            >
+              <h2 className="text-xl font-semibold tracking-[-0.02em]">Book a site visit</h2>
+              <p className="mb-3 mt-1 text-sm text-muted-foreground">Leave your number and we will call you back.</p>
+              <LeadForm nameRef={nameRef} />
             </div>
           </div>
         </div>
       </div>
+
     </section>
   );
 }
