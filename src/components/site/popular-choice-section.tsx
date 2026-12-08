@@ -30,7 +30,7 @@ const CHOICES = [
     accentWords: 2,
     desc: "Open living and dining, a good fit for small families and first homes in Gurugram.",
     specs: ["2 bedrooms", "Living and dining", "Covered parking"],
-    image: "/images/maceo/residence-2bhk.jpg",
+    image: "/Maceo-2BHK-living.png",
   },
   {
     id: "3-bhk",
@@ -40,7 +40,7 @@ const CHOICES = [
     accentWords: 3,
     desc: "Larger living areas with garden or pond views and space for a family lounge.",
     specs: ["3 bedrooms", "Large living area", "Garden or pond views"],
-    image: "/images/maceo/residence-3bhk.jpg",
+    image: "/Maceo-3bhk.png",
   },
   {
     id: "3-bhk-study-servant",
@@ -50,7 +50,7 @@ const CHOICES = [
     accentWords: 4,
     desc: "Three bedrooms plus a study and a servant room, made for working from home and extended families.",
     specs: ["3 bedrooms", "Study room", "Servant room"],
-    image: "/images/maceo/residence-3bhk-study.jpg",
+    image: "/Maceo-Servant-study-3bhk.png",
   },
 ];
 
