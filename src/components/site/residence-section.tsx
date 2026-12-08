@@ -1,16 +1,18 @@
 import { Fragment, useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useReducedMotion } from "motion/react";
-import { ArrowUpRight, MessageCircle, Phone } from "lucide-react";
+import { ArrowRight, ArrowUpRight, MessageCircle, Phone } from "lucide-react";
 import { gsap } from "gsap";
 import { Flip } from "gsap/Flip";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import { useIsoLayoutEffect } from "@/hooks/use-iso-layout-effect";
 import { cn } from "@/lib/utils";
+import { RESIDENCES } from "@/lib/residences";
 
 /* ------------------------------------------------------------------
-   All content lives in this file. Put photos in /public/images/maceo/.
-   Missing photos fall back to a coral-to-black tile.
+   Section copy lives here. The residences themselves (names, sizes, photos, details)
+   live in @/lib/residences so this section and the detail page always match.
 ------------------------------------------------------------------- */
 const PHONE = "+917838544277";
 const wa = (message: string) => `https://wa.me/917838544277?text=${encodeURIComponent(message)}`;
@@ -25,44 +27,6 @@ const STATS = [
   { value: "Ready", label: "to move" },
 ];
 const ROTATE_SECONDS = 3; // how long each residence stays in the big card
-
-const RESIDENCES = [
-  {
-    id: "2-bhk",
-    name: "2 BHK",
-    area: "1,310 – 1,404 sq ft",
-    desc: "Open living and dining, a good fit for small families and first homes in Gurugram.",
-    image: "/2BHK.png",
-  },
-  {
-    id: "3-bhk",
-    name: "3 BHK",
-    area: "1,862 – 2,320 sq ft",
-    desc: "Larger living areas with garden or pond views and room for a family lounge.",
-    image: "/images/maceo/residence-3bhk.jpg",
-  },
-  {
-    id: "3-bhk-study-servant",
-    name: "3 BHK + Study + Servant",
-    area: "Size on request",
-    desc: "Three bedrooms plus a study and a servant room, made for working from home and extended families.",
-    image: "/images/maceo/residence-3bhk-study.jpg",
-  },
-  {
-    id: "4-bhk-servant",
-    name: "4 BHK + Servant",
-    area: "Size on request",
-    desc: "Our most spacious regular layout, with four bedrooms and a servant room for joint families.",
-    image: "/images/maceo/residence-4bhk.jpg",
-  },
-  {
-    id: "penthouse",
-    name: "Penthouse",
-    area: "Size on request",
-    desc: "The crown residence at Maceo, set high above the campus. Plans and availability are shared on request.",
-    image: "/images/maceo/residence-penthouse.jpg",
-  },
-];
 
 /* ------------------------------------------------------------------ */
 
@@ -91,19 +55,28 @@ function MaskedWords({ text }: { text: string }) {
   );
 }
 
-/* Call, WhatsApp and price-sheet actions, styled for use on top of a photo */
-function ActionRow({ name, tabbable }: { name: string; tabbable: boolean }) {
+/* Details, price sheet, call and WhatsApp actions, styled for use on top of a photo */
+function ActionRow({ id, name, tabbable }: { id: string; name: string; tabbable: boolean }) {
   const tab = tabbable ? 0 : -1;
   const round =
     "grid size-11 shrink-0 place-items-center rounded-full border border-background/40 text-background transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   return (
     <div className="flex flex-wrap items-center gap-2">
+      <Link
+        to="/residences/$slug"
+        params={{ slug: id }}
+        tabIndex={tab}
+        className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-background px-5 text-sm font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        View details
+        <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />
+      </Link>
       <a
         href={wa(messageFor(name))}
         target="_blank"
         rel="noreferrer"
         tabIndex={tab}
-        className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-background px-5 text-sm font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-background/40 px-5 text-sm font-semibold text-background transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         Get price sheet
         <ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:rotate-45" />
@@ -336,7 +309,7 @@ export function ResidencesSection() {
                           <span className="rounded-md bg-background/20 px-2.5 py-1 backdrop-blur-sm">Price on request</span>
                           <span className="rounded-md bg-background/20 px-2.5 py-1 backdrop-blur-sm">{item.area}</span>
                         </div>
-                        <ActionRow name={item.name} tabbable={isBig} />
+                        <ActionRow id={item.id} name={item.name} tabbable={isBig} />
                       </div>
                     </div>
 

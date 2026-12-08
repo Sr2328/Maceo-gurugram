@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Check, Plus } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 
 import { useIsoLayoutEffect } from "@/hooks/use-iso-layout-effect";
 import { bookingHref, phoneDisplay, phoneHref } from "@/lib/maceo-content";
 import { MaskedWords } from "./masked-words";
-import { PillCta } from "./pill-cta";
 
 /* ---------- Content (kept here on purpose) ----------
    Facts and where they come from:
@@ -29,89 +28,67 @@ type Faq = {
 
 const faqs: Faq[] = [
   {
-    q: "Is TARC Maceo ready to move?",
+    q: "Is TARC Maceo Sector 91 ready to move?",
     a: [
-      "Yes. TARC received the Occupation Certificate (OC) for Maceo in November 2022, the project is complete, and the developer reports that all amenities are operational.",
-      "About 650 families already live in the community, so you can visit and see a lived-in neighbourhood rather than a construction site.",
+      "Yes. TARC Maceo is a completed residential project in Sector 91, Gurugram. TARC announced that it received the Occupation Certificate (OC) in November 2022.",
+      "The community offers ready-to-occupy homes. Buyers can arrange a site visit to explore the apartment, clubhouse and amenities before making a decision.",
     ],
-    link: { label: "Book a site visit", href: bookingHref, external: true },
+    link: {
+      label: "Book a site visit",
+      href: bookingHref,
+      external: true,
+    },
   },
   {
-    q: "Who is the developer?",
+    q: "What apartment configurations and sizes are available?",
     a: [
-      "Maceo is by TARC Limited (The Anant Raj Corporation), a premium real estate developer in Delhi NCR that is listed on the NSE and BSE.",
-      "TARC was formerly called Anant Raj Global Limited. It was formed when the project division of Anant Raj Limited was demerged under a scheme approved in 2020, and it delivered Maceo in Gurugram.",
+      "TARC Maceo offers 2, 3 and 4 BHK apartments, along with premium penthouses, across approximately 15.75 acres in Sector 91, Gurugram.",
+      "Apartment sizes and layouts vary by configuration and resale unit. Contact us to get the available floor plans and details of the property matching your requirements.",
     ],
+    link: {
+      label: "Explore floor plans",
+      href: "#floor-plans",
+    },
   },
   {
-    q: "Is TARC Maceo RERA registered?",
+    q: "What amenities are available at TARC Maceo?",
     a: [
-      "Yes, the project is registered with the Haryana Real Estate Regulatory Authority (HRERA).",
-      "Property portals quote different registration numbers, so look the project up by name on the HRERA website and match the details with the seller’s papers before you pay anything.",
+      "TARC Maceo features a comprehensive lifestyle offering designed for families, including sports, wellness, recreation and everyday convenience.",
     ],
-    link: { label: "Open the HRERA website", href: "https://haryanarera.gov.in", external: true },
-  },
-  {
-    q: "Are homes still available to buy?",
-    a: [
-      "TARC announced Maceo as 100% sold out, so homes now come up through resale from existing owners.",
-      "Availability and prices change often. Message us with your preferred BHK and budget and we will tell you what is currently on the market.",
-    ],
-    link: { label: "Ask what is available", href: bookingHref, external: true },
-  },
-  {
-    q: "Where is it and how well connected is it?",
-    a: [
-      "Maceo is in Sector 91, New Gurugram, with easy access to NH-8, the KMP Expressway, the Dwarka Expressway and the Multi-Utility Corridor.",
-      "Approximate distances: NH-8 about 7 km, Dwarka Expressway 5 to 6 km, IMT Manesar about 5 km and IGI Airport about 34 km. Several schools and hospitals are within a few kilometres.",
-    ],
-    link: { label: "See the location map", href: "#location" },
-  },
-  {
-    q: "What sizes and configurations are there?",
-    a: [
-      "Maceo has 2, 3 and 4 BHK apartments and penthouses across 16 towers of 13 floors, 788 homes in all, on about 15.6 acres with around 80% open space.",
-      "Sizes and layouts vary by unit, so ask us for the floor plan of any home you are considering.",
-    ],
-  },
-  {
-    q: "What amenities and services does the community have?",
-    a: ["Everything below is inside the community:"],
     points: [
-      "Sports: tennis, squash, badminton, half basketball, a cricket pitch, a skating rink and a running track",
-      "Leisure and wellness: swimming pool, gym, yoga and meditation room, lounge, cafe, restaurant and amphitheatre",
-      "Kids: toddlers’ and kids’ play areas, a sand pit and a rock climbing wall",
-      "Services: preschool and day care, a grocery store with home delivery, a shuttle, multi-level security checks, facility management and a 24/7 emergency vehicle",
-      "Green living: lily pond, rainwater harvesting, waste water treatment and rooftop solar panels",
+      "Sports: Squash courts, cricket pitch, skating rink, running track and outdoor exercise zones",
+      "Wellness: Swimming pool, gym, yoga and meditation room",
+      "Leisure: Club Tierra, restaurant, lounge, amphitheatre and lily pond",
+      "Family facilities: Kids' play area, preschool and day care",
+      "Convenience: Grocery store with home delivery, shuttle service, facility management and multi-level security",
     ],
-    link: { label: "Explore all amenities", href: "#amenities" },
+    link: {
+      label: "Explore all amenities",
+      href: "#amenities",
+    },
   },
   {
-    q: "What should I check before buying?",
-    a: ["Check these before you make any large payment:"],
-    points: [
-      "The project’s occupation certificate (received) and HRERA registration",
-      "The seller’s title documents and the agreement terms",
-      "No-dues certificates for maintenance and utilities",
-      "If you are taking a loan, your bank runs its own legal and valuation check",
-    ],
-    link: { label: "See the four buying steps", href: "#how-it-works" },
-  },
-  {
-    q: "What does it cost beyond the price?",
+    q: "Where is TARC Maceo located, and how is its connectivity?",
     a: [
-      "Plan for stamp duty, a registration fee and, on bigger deals, TDS. In Gurugram, inside municipal limits, stamp duty is 7% for men, 5% for women and 6% for joint buyers. The registration fee is slab-based and capped at ₹50,000. The buyer deducts 1% TDS when the price is ₹50 lakh or more.",
-      "These are Haryana rates as reported in 2026. Rates change, so confirm them with the Sub-Registrar office or your advisor before you pay.",
+      "TARC Maceo is located in Sector 91, New Gurugram, Haryana. The project offers connectivity to major road networks, including NH-8, Dwarka Expressway, KMP Expressway and the Multi-Utility Corridor.",
+      "Its location makes it a residential option for buyers looking for connectivity to Gurugram's major employment and residential hubs.",
     ],
-    link: { label: "How buying works", href: "#how-it-works" },
+    link: {
+      label: "See the location map",
+      href: "#location",
+    },
   },
   {
-    q: "Can I visit before I decide?",
+    q: "Are resale apartments available, and what is the price?",
     a: [
-      `Yes. Message us on WhatsApp or call ${phoneDisplay}, tell us a day that suits you and we will arrange the visit.`,
-      "Bring your family: you can walk through the community, the amenities and the home you are considering.",
+      "TARC Maceo is a completed residential community, and buyers generally enquire about resale apartments from existing owners.",
+      "Prices and availability depend on the BHK configuration, apartment size, tower, floor, condition and seller's expectations. Contact us for current resale options, verified pricing and unit-specific details.",
     ],
-    link: { label: "Book a site visit", href: bookingHref, external: true },
+    link: {
+      label: "Check resale availability",
+      href: bookingHref,
+      external: true,
+    },
   },
 ];
 
@@ -129,6 +106,9 @@ const faqSchema = {
 
 /* "<" is escaped so the JSON can never close the script tag early */
 const faqJsonLd = JSON.stringify(faqSchema).replace(/</g, "\\u003c");
+
+const cardLink =
+  "inline-flex items-center gap-1.5 border-b border-primary pb-0.5 text-sm font-semibold text-primary transition-colors hover:border-background hover:text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export function FaqSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -182,9 +162,17 @@ export function FaqSection() {
         scrollTrigger: { trigger: "[data-faq-intro]", start: "top 82%", once: true },
       });
 
+      /* the divider line draws across, then rows rise in */
+      gsap.from("[data-faq-list]", {
+        clipPath: "inset(0% 100% 0% 0%)",
+        duration: 1.1,
+        ease: "power3.inOut",
+        clearProps: "clipPath",
+        scrollTrigger: { trigger: "[data-faq-list]", start: "top 88%", once: true },
+      });
       gsap.utils.toArray<HTMLElement>("[data-faq-item]").forEach((item) => {
         gsap.from(item, {
-          y: 30,
+          y: 24,
           autoAlpha: 0,
           duration: 0.8,
           ease: "power3.out",
@@ -198,64 +186,39 @@ export function FaqSection() {
   }, []);
 
   return (
-    <section id="faq" ref={sectionRef} className="overflow-x-clip bg-background px-5 py-20 sm:px-8 md:py-28 lg:px-14">
-      <div className="mx-auto max-w-7xl">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
-          {/* ---------- Left: intro ---------- */}
+    <section id="faq" ref={sectionRef} className="overflow-x-clip bg-background px-5 py-16 sm:px-8 md:py-24 lg:px-14">
+      <div className="mx-auto max-w-[96rem]">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-24">
+          {/* ---------- Left: label, heading, help card ---------- */}
           <div data-faq-intro className="lg:sticky lg:top-28 lg:self-start">
-            <p
-              data-faq-fade
-              className="mb-5 inline-flex items-center gap-2 rounded-full border border-border px-3.5 py-1.5 text-xs font-medium text-muted-foreground"
-            >
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
-              FAQ
+            <p data-faq-fade className="text-sm text-muted-foreground">
+              (Questions)
             </p>
 
-            <h2 className="text-4xl font-semibold leading-[1.04] tracking-[-0.035em] md:text-5xl xl:text-6xl">
+            <h2 className="mt-5 max-w-[11ch] text-5xl font-normal leading-[1] tracking-[-0.045em] sm:text-6xl xl:text-7xl">
               <MaskedWords text="Questions buyers ask first." highlight={["first"]} />
             </h2>
 
-            <p data-faq-fade className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">
-              Straight answers on readiness, the developer, approvals and costs, so you can decide with
-              confidence.
-            </p>
-
-            <ul data-faq-fade className="mt-6 flex flex-wrap gap-2">
-              {["Ready to move", "OC received", "HRERA registered", "By TARC Limited"].map((item) => (
-                <li
-                  key={item}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-medium"
-                >
-                  <Check aria-hidden="true" className="size-3.5 text-primary" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-
-            <div data-faq-fade className="mt-8">
-              <p className="text-sm font-semibold">Still have a question?</p>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                <PillCta href={bookingHref} variant="primary" className="h-12 px-6 text-[0.95rem]">
+            <div data-faq-fade className="mt-10 max-w-md rounded-[1.25rem] bg-foreground p-6 text-background sm:p-7">
+              <p className="text-lg font-medium leading-snug">Not sure what to ask? We will walk you through the home and the paperwork.</p>
+              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <a href={bookingHref} target="_blank" rel="noreferrer" className={cardLink}>
                   Ask on WhatsApp
-                </PillCta>
-                <PillCta href={phoneHref} variant="outline" className="h-12 px-6 text-[0.95rem]">
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </a>
+                <a href={phoneHref} className={cardLink}>
                   Call {phoneDisplay}
-                </PillCta>
+                </a>
               </div>
             </div>
           </div>
 
           {/* ---------- Right: accordion ---------- */}
-          <ul className="border-t border-border">
+          <ul data-faq-list className="border-t border-border">
             {faqs.map((faq, index) => {
               const isOpen = open === index;
               return (
-                <li
-                  key={faq.q}
-                  data-faq-item={index}
-                  data-open={isOpen ? "true" : "false"}
-                  className="group border-b border-border"
-                >
+                <li key={faq.q} data-faq-item={index} data-open={isOpen ? "true" : "false"} className="group border-b border-border">
                   <h3>
                     <button
                       type="button"
@@ -263,20 +226,13 @@ export function FaqSection() {
                       aria-expanded={isOpen}
                       aria-controls={`faq-a-${index}`}
                       onClick={() => setOpen(isOpen ? null : index)}
-                      className="flex w-full items-start gap-4 py-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-6 sm:py-6"
+                      className="flex w-full items-center justify-between gap-6 py-5 text-left transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:py-6"
                     >
-                      <span className="w-6 shrink-0 pt-1.5 text-sm font-semibold tabular-nums text-muted-foreground transition-colors duration-300 group-data-[open=true]:text-primary">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <span className="flex-1 text-lg font-semibold leading-snug tracking-tight sm:text-xl">
-                        {faq.q}
-                      </span>
-                      <span
+                      <span className="flex-1 text-lg font-normal leading-snug tracking-tight sm:text-xl">{faq.q}</span>
+                      <Plus
                         aria-hidden="true"
-                        className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full border border-border transition-[background-color,color,border-color,transform] duration-500 group-data-[open=true]:rotate-45 group-data-[open=true]:border-primary group-data-[open=true]:bg-primary group-data-[open=true]:text-primary-foreground"
-                      >
-                        <Plus className="size-4" />
-                      </span>
+                        className="size-5 shrink-0 transition-transform duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-data-[open=true]:rotate-45 group-data-[open=true]:text-primary"
+                      />
                     </button>
                   </h3>
 
@@ -287,7 +243,7 @@ export function FaqSection() {
                     className="invisible grid grid-rows-[0fr] transition-[grid-template-rows,visibility] duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-data-[open=true]:visible group-data-[open=true]:grid-rows-[1fr]"
                   >
                     <div className="overflow-hidden">
-                      <div className="translate-y-2 space-y-3 pb-6 pl-10 pr-2 text-[0.9375rem] leading-relaxed text-muted-foreground opacity-0 transition-[opacity,transform] duration-500 group-data-[open=true]:translate-y-0 group-data-[open=true]:opacity-100 sm:pl-[3.75rem] sm:pr-14">
+                      <div className="translate-y-2 space-y-3 pb-6 pr-2 text-[0.9375rem] leading-relaxed text-muted-foreground opacity-0 transition-[opacity,transform] duration-500 group-data-[open=true]:translate-y-0 group-data-[open=true]:opacity-100 sm:pr-12">
                         {faq.a.map((paragraph) => (
                           <p key={paragraph}>{paragraph}</p>
                         ))}

@@ -6,8 +6,20 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import { Button } from "@/components/ui/button";
 import { bookingHref, navItems } from "@/lib/maceo-content";
-import { BrandMark } from "./brand-mark";
 import { PillCta } from "./pill-cta";
+
+/* Logo file: public/logo.png (main colour, transparent background) */
+function Logo() {
+  return (
+    <a
+      href="/"
+      aria-label="Maceo home"
+      className="inline-flex min-h-11 shrink-0 items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <img src="/Maceo-logo-1.png" alt="" className="h-9 w-auto sm:h-11" />
+    </a>
+  );
+}
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -57,14 +69,14 @@ export function SiteHeader() {
         className="sticky top-0 z-50 border-b border-border/60 bg-background/90 text-foreground backdrop-blur-xl"
       >
         <div className="mx-auto flex h-20 max-w-[120rem] items-center justify-between gap-6 px-5 sm:px-8 lg:px-10">
-          <BrandMark showTag />
+          <Logo />
 
           <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
             {navItems.map((item) => (
               <a
                 key={item.label}
                 href={item.href}
-                className="inline-flex min-h-11 items-center rounded-full px-4 text-[0.95rem] font-medium transition-opacity duration-200 hover:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium uppercase tracking-wide whitespace-nowrap xl:px-4 transition-opacity duration-200 hover:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {item.label}
               </a>
@@ -72,7 +84,7 @@ export function SiteHeader() {
           </nav>
 
           <div className="hidden lg:block">
-            <PillCta href={bookingHref} variant="primary" className="h-12 gap-2 px-6 text-[0.95rem]">
+            <PillCta href={bookingHref} variant="primary" className="h-12 gap-2 whitespace-nowrap px-5 text-sm uppercase tracking-wide xl:px-6">
               Book a site visit
             </PillCta>
           </div>
@@ -103,17 +115,17 @@ export function SiteHeader() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: reducedMotion ? 0 : 0.28 }}
-            className="fixed inset-0 z-[60] flex min-h-svh flex-col bg-foreground px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5 text-background sm:px-8"
+            className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-background px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5 text-foreground sm:px-8"
           >
             <div className="flex items-center justify-between">
-              <BrandMark inverse />
+              <Logo />
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
                 aria-label="Close menu"
                 onClick={() => setMenuOpen(false)}
-                className="size-11 rounded-full text-background hover:bg-background/10 hover:text-background"
+                className="size-11 rounded-full"
               >
                 <X aria-hidden="true" className="size-5" />
               </Button>
@@ -131,14 +143,14 @@ export function SiteHeader() {
                     duration: reducedMotion ? 0 : 0.35,
                     delay: reducedMotion ? 0 : index * 0.055,
                   }}
-                  className="flex min-h-14 items-center border-b border-background/20 py-2 text-3xl font-medium tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex min-h-14 items-center border-b border-border py-2 text-2xl font-medium uppercase tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {item.label}
                 </motion.a>
               ))}
             </nav>
 
-            <PillCta href={bookingHref} variant="primary" className="w-full">
+            <PillCta href={bookingHref} variant="primary" className="w-full uppercase tracking-wide">
               Book a site visit
             </PillCta>
           </motion.div>

@@ -14,6 +14,7 @@ import { SiteHeader } from "@/components/site/site-header";
 import { TopBar } from "@/components/site/top-bar";
 import { heroImage } from "@/lib/maceo-content";
 import { SiteFooter } from "@/components/site/site-footer";
+import { ReviewsSection } from "@/components/site/reviews-section";
 
 /* TODO: replace with your real domain before launch (used for canonical, og:url, og:image). */
 const SITE_URL = "https://www.example.com";
@@ -105,6 +106,7 @@ function Index() {
         <GallerySection />
         <HowBuyingWorksSection />
         <LocationSection />
+        <ReviewsSection />
         <FaqSection />
         <SiteFooter />
       </main>
