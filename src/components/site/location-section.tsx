@@ -6,7 +6,6 @@ import { ArrowUpRight, MapPin } from "lucide-react";
 import { useIsoLayoutEffect } from "@/hooks/use-iso-layout-effect";
 import { bookingHref } from "@/lib/maceo-content";
 import { cn } from "@/lib/utils";
-import { MaskedWords } from "./masked-words";
 import { PillCta } from "./pill-cta";
 
 /* ---------- Content (kept here on purpose) ----------
@@ -45,8 +44,6 @@ const hospitals: Place[] = [
 type Row = {
   tab: string;
   title: string;
-  text: string;
-  badge: string;
   stat: { value: number; label: string };
   places: Place[];
   mapQuery: string;
@@ -58,8 +55,6 @@ const rows: Row[] = [
   {
     tab: "Roads",
     title: "Highways & connectivity",
-    text: "Easy access to NH-8, the KMP and Dwarka Expressways and the Multi-Utility Corridor, with Manesar’s business hub close by.",
-    badge: "Key route",
     stat: { value: 4, label: "major routes within easy reach" },
     places: routes,
     mapQuery: "TARC Maceo, Sector 91, Gurugram",
@@ -69,8 +64,6 @@ const rows: Row[] = [
   {
     tab: "Schools",
     title: "Schools",
-    text: "A mix of local and international schools sits within a few kilometres, so the school run stays short.",
-    badge: "Nearest",
     stat: { value: schools.filter((place) => (place.km ?? 99) <= 5).length, label: "schools within 5 km" },
     places: schools,
     mapQuery: "schools near TARC Maceo, Sector 91, Gurugram",
@@ -80,8 +73,6 @@ const rows: Row[] = [
   {
     tab: "Hospitals",
     title: "Hospitals",
-    text: "A multi-speciality hospital is just over a kilometre away, with more care options a short drive further.",
-    badge: "Nearest",
     stat: { value: hospitals.filter((place) => (place.km ?? 99) <= 4).length, label: "hospitals within 4 km" },
     places: hospitals,
     mapQuery: "hospitals near TARC Maceo, Sector 91, Gurugram",
@@ -157,7 +148,7 @@ export function LocationSection() {
     };
   }, []);
 
-  /* Switch category: old info slides out, then the new info animates in (see the effect below) */
+  /* Switch category: old info slides out, then the new info animates in */
   const changeTo = (index: number, byUser: boolean) => {
     if (byUser) setAutoplay(false);
     if (index === activeRef.current || changing.current) return;
@@ -169,13 +160,7 @@ export function LocationSection() {
     }
 
     changing.current = true;
-    gsap.to(el, {
-      autoAlpha: 0,
-      y: -10,
-      duration: 0.22,
-      ease: "power2.in",
-      onComplete: () => setActive(index),
-    });
+    gsap.to(el, { autoAlpha: 0, y: -10, duration: 0.22, ease: "power2.in", onComplete: () => setActive(index) });
   };
 
   /* New info animates in after every change */
@@ -195,19 +180,14 @@ export function LocationSection() {
     gsap
       .timeline({ onComplete: () => void (changing.current = false) })
       .from(pick("[data-loc-head] > *"), { y: 16, autoAlpha: 0, duration: 0.5, stagger: 0.08, ease: "power3.out", clearProps: "all" }, 0)
-      .from(
-        pick("[data-loc-place]"),
-        { y: 22, autoAlpha: 0, scale: 0.96, duration: 0.55, stagger: 0.06, ease: "power3.out", clearProps: "all" },
-        0.1,
-      );
+      .from(pick("[data-loc-place]"), { y: 22, autoAlpha: 0, duration: 0.55, stagger: 0.06, ease: "power3.out", clearProps: "all" }, 0.1);
 
     const counter = pick("[data-loc-count]")[0] as HTMLElement | undefined;
     if (counter) {
       const state = { value: 0 };
-      const target = rows[active].stat.value;
       counter.textContent = "0";
       gsap.to(state, {
-        value: target,
+        value: rows[active].stat.value,
         duration: 0.9,
         ease: "power2.out",
         onUpdate: () => {
@@ -217,8 +197,8 @@ export function LocationSection() {
     }
   }, [active, motionOk]);
 
-  /* Auto-advance every few seconds, with a thin progress bar on the active row.
-     Stops for good once the visitor picks a category themselves. */
+  /* Auto-advance with a progress bar on the active tab.
+     Stops for good once the visitor picks a category. */
   useEffect(() => {
     progress.current?.kill();
     barRefs.current.forEach((bar) => bar && gsap.set(bar, { scaleX: 0 }));
@@ -273,31 +253,18 @@ export function LocationSection() {
     const mm = gsap.matchMedia(section);
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from("[data-heading-word]", {
-        yPercent: 115,
-        duration: 1,
-        stagger: 0.08,
-        ease: "power4.out",
-        scrollTrigger: { trigger: "[data-loc-intro]", start: "top 85%", once: true },
-      });
-      gsap.from("[data-loc-fade]", {
-        autoAlpha: 0,
-        y: 16,
-        duration: 0.8,
-        stagger: 0.1,
-        ease: "power3.out",
-        scrollTrigger: { trigger: "[data-loc-intro]", start: "top 85%", once: true },
-      });
+      const intro = { trigger: "[data-loc-intro]", start: "top 85%", once: true };
+      const card = { trigger: "[data-loc-card]", start: "top 85%", once: true };
+
+      gsap.from("[data-heading-word]", { yPercent: 125, duration: 1, stagger: 0.08, ease: "power4.out", scrollTrigger: { ...intro } });
+      gsap.from("[data-loc-fade]", { autoAlpha: 0, y: 16, duration: 0.8, stagger: 0.1, ease: "power3.out", scrollTrigger: { ...intro } });
 
       gsap
-        .timeline({
-          defaults: { ease: "power3.out" },
-          scrollTrigger: { trigger: "[data-loc-card]", start: "top 85%", once: true },
-        })
+        .timeline({ defaults: { ease: "power3.out" }, scrollTrigger: { ...card } })
         .from("[data-loc-card]", { y: 48, autoAlpha: 0, duration: 0.9, clearProps: "all" }, 0)
-        .from("[data-loc-tab]", { x: -24, autoAlpha: 0, duration: 0.6, stagger: 0.1, clearProps: "all" }, 0.25)
+        .from("[data-loc-tab]", { y: 12, autoAlpha: 0, duration: 0.6, stagger: 0.1, clearProps: "all" }, 0.25)
         .from("[data-loc-head] > *", { y: 16, autoAlpha: 0, duration: 0.6, stagger: 0.08, clearProps: "all" }, 0.35)
-        .from("[data-loc-place]", { y: 22, autoAlpha: 0, scale: 0.96, duration: 0.6, stagger: 0.06, clearProps: "all" }, 0.45);
+        .from("[data-loc-place]", { y: 22, autoAlpha: 0, duration: 0.6, stagger: 0.06, clearProps: "all" }, 0.45);
 
       const counter = section.querySelector<HTMLElement>("[data-loc-count]");
       if (counter) {
@@ -307,7 +274,7 @@ export function LocationSection() {
           value: rows[0].stat.value,
           duration: 1.4,
           ease: "power2.out",
-          scrollTrigger: { trigger: "[data-loc-card]", start: "top 85%", once: true },
+          scrollTrigger: { ...card },
           onUpdate: () => {
             counter.textContent = String(Math.round(state.value));
           },
@@ -334,41 +301,41 @@ export function LocationSection() {
     <section
       id="location"
       ref={sectionRef}
-      className="overflow-x-clip bg-foreground px-5 py-14 text-background sm:px-8 md:py-20 lg:px-14"
+      className="overflow-x-clip bg-foreground px-4 py-10 font-['Open_Sans',sans-serif] text-background sm:px-8 md:py-14 lg:px-14"
     >
       <div className="mx-auto max-w-7xl">
         {/* ---------- Header ---------- */}
-        <div data-loc-intro className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div data-loc-intro className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p
-              data-loc-fade
-              className="mb-4 inline-flex items-center gap-2 rounded-full border border-background/20 px-3.5 py-1.5 text-xs font-medium text-background/70"
-            >
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
-              Location
+            <p data-loc-fade className="text-base text-background/60">
+              (Location)
             </p>
-            <h2 className="max-w-2xl text-3xl font-semibold leading-[1.05] tracking-[-0.035em] md:text-4xl xl:text-5xl">
-              <MaskedWords text="Close to the roads, schools and hospitals you rely on." highlight={["roads"]} />
+            <h2 className="mt-4 text-[1.75rem] font-normal leading-[1.1] tracking-[-0.045em] sm:text-4xl xl:text-5xl">
+              {["Close to the roads,", "schools and hospitals."].map((line) => (
+                <span key={line} className="-mb-[0.15em] block overflow-hidden pb-[0.15em]">
+                  <span data-heading-word className="block">
+                    {line}
+                  </span>
+                </span>
+              ))}
             </h2>
-            <p data-loc-fade className="mt-4 max-w-xl text-base leading-relaxed text-background/70">
-              Sector 91, New Gurugram. Three things decide how a location feels day to day: how fast you
-              can get out, where the children study, and how close care is.
+            <p data-loc-fade className="mt-3 text-base text-background/70">
+              Sector 91, New Gurugram.
             </p>
           </div>
 
-          <div data-loc-fade className="flex flex-wrap items-center gap-3">
-            <PillCta href={bookingHref} variant="primary" className="h-12 px-6 text-[0.95rem]">
-              Book a site visit
+          <div data-loc-fade className="grid grid-cols-2 gap-3 sm:flex">
+            <PillCta href={bookingHref} variant="primary" className="h-12 justify-center px-4 text-sm sm:px-6">
+              Book a visit
             </PillCta>
-            <PillCta href={directionsHref} variant="glass" className="h-12 px-6 text-[0.95rem]">
-              Get directions
+            <PillCta href={directionsHref} variant="glass" className="h-12 justify-center px-4 text-sm sm:px-6">
+              Directions
             </PillCta>
           </div>
         </div>
 
-        {/* ---------- 70% info card + 30% map ---------- */}
-        <div className="mt-8 grid gap-4 md:mt-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] lg:gap-5">
-          {/* Info card: theme colour panel + white panel */}
+        {/* ---------- 60% details + 40% map ---------- */}
+        <div className="mt-6 grid gap-4 md:mt-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-5">
           <div
             ref={cardRef}
             data-loc-card
@@ -376,131 +343,77 @@ export function LocationSection() {
             onPointerLeave={() => setPaused(false)}
             onFocus={() => setPaused(true)}
             onBlur={() => setPaused(false)}
-            className="flex flex-col overflow-hidden rounded-[2rem] shadow-[0_30px_70px_-30px_rgb(0_0_0/0.8)] lg:min-h-[25rem] lg:flex-row"
+            className="rounded-[1.5rem] bg-background p-4 text-foreground sm:rounded-[2rem] sm:p-6"
           >
-            {/* Numbered selector (theme colour) */}
-            <div className="bg-primary p-3 text-primary-foreground sm:p-4 lg:w-[17.5rem] lg:shrink-0 lg:p-5">
-              <p className="mb-3 hidden text-xs font-medium text-primary-foreground/75 lg:block">
-                What decides a location
-              </p>
-              <div
-                role="tablist"
-                aria-label="Choose a category"
-                className="grid grid-cols-3 gap-2 lg:grid-cols-1 lg:gap-2.5"
-              >
-                {rows.map((row, index) => {
-                  const isActive = active === index;
-                  return (
-                    <button
-                      key={row.tab}
-                      type="button"
-                      role="tab"
-                      id={`loc-tab-${index}`}
-                      aria-selected={isActive}
-                      aria-controls="loc-panel"
-                      data-loc-tab
-                      onClick={() => changeTo(index, true)}
-                      className={cn(
-                        "relative flex min-h-14 flex-col items-start justify-center gap-0.5 overflow-hidden rounded-2xl px-3.5 py-3 text-left transition-[background-color,color,box-shadow] duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground sm:px-4 lg:min-h-[5.5rem]",
-                        isActive
-                          ? "bg-background text-foreground shadow-[0_14px_30px_-14px_rgb(0_0_0/0.5)]"
-                          : "text-primary-foreground/80 hover:bg-primary-foreground/10 hover:text-primary-foreground",
-                      )}
-                    >
-                      <span className="flex items-center gap-2.5">
+            {/* Tabs */}
+            <div role="tablist" aria-label="Choose a category" className="grid grid-cols-3 gap-1.5 sm:gap-3">
+              {rows.map((row, index) => {
+                const isActive = active === index;
+                return (
+                  <button
+                    key={row.tab}
+                    type="button"
+                    role="tab"
+                    id={`loc-tab-${index}`}
+                    aria-selected={isActive}
+                    aria-controls="loc-panel"
+                    data-loc-tab
+                    onClick={() => changeTo(index, true)}
+                    className={cn(
+                      "relative min-h-11 overflow-hidden rounded-full border text-sm transition-colors duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-base",
+                      isActive ? "border-foreground bg-foreground text-background" : "border-border hover:border-foreground",
+                    )}
+                  >
+                    {row.tab}
+                    {autoplay && isActive ? (
+                      <span aria-hidden="true" className="absolute inset-x-5 bottom-1 h-0.5">
                         <span
-                          className={cn(
-                            "text-xl font-semibold leading-none tracking-[-0.03em] transition-colors duration-500 sm:text-2xl",
-                            isActive ? "text-primary" : "text-primary-foreground/60",
-                          )}
-                        >
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <span className="text-sm font-semibold leading-tight sm:text-base">
-                          <span className="lg:hidden">{row.tab}</span>
-                          <span className="hidden lg:inline">{row.title}</span>
-                        </span>
+                          ref={(node) => {
+                            barRefs.current[index] = node;
+                          }}
+                          className="block h-full origin-left rounded-full bg-primary"
+                          style={{ transform: "scaleX(0)" }}
+                        />
                       </span>
-                      <span
-                        className={cn(
-                          "hidden pl-[2.1rem] text-xs leading-snug lg:block",
-                          isActive ? "text-muted-foreground" : "text-primary-foreground/60",
-                        )}
-                      >
-                        {row.stat.value} · {row.stat.label}
-                      </span>
-
-                      {autoplay && isActive ? (
-                        <span aria-hidden="true" className="absolute inset-x-3 bottom-1.5 h-0.5 rounded-full bg-primary/20">
-                          <span
-                            ref={(node) => {
-                              barRefs.current[index] = node;
-                            }}
-                            className="block h-full origin-left rounded-full bg-primary"
-                            style={{ transform: "scaleX(0)" }}
-                          />
-                        </span>
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </div>
+                    ) : null}
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Details (white) */}
-            <div
-              id="loc-panel"
-              role="tabpanel"
-              aria-labelledby={`loc-tab-${active}`}
-              className="min-w-0 flex-1 bg-background p-5 text-foreground sm:p-7"
-            >
-              <div ref={contentRef} className="flex h-full flex-col">
-                <div data-loc-head className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-                  <div className="max-w-md">
-                    <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">{current.title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{current.text}</p>
-                  </div>
-                  <p className="flex items-center gap-2.5">
-                    <span
-                      data-loc-count
-                      data-value={current.stat.value}
-                      className="text-5xl font-semibold leading-none tracking-[-0.04em] text-primary"
-                    >
+            {/* Details */}
+            <div id="loc-panel" role="tabpanel" aria-labelledby={`loc-tab-${active}`} className="mt-4 sm:mt-5">
+              <div ref={contentRef}>
+                <div data-loc-head className="flex items-end justify-between gap-6 border-b-2 border-foreground pb-3">
+                  <h3 className="text-2xl font-normal tracking-[-0.03em] sm:text-3xl">{current.title}</h3>
+                  <p className="flex shrink-0 items-end gap-2">
+                    <span data-loc-count className="text-4xl font-normal leading-none tracking-[-0.05em] sm:text-5xl">
                       {current.stat.value}
                     </span>
-                    <span className="max-w-[7rem] text-xs font-medium leading-tight text-muted-foreground">
+                    <span className="hidden max-w-[7rem] text-xs leading-tight text-muted-foreground sm:block">
                       {current.stat.label}
                     </span>
                   </p>
                 </div>
 
-                <p className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Approx. distances from TARC Maceo
-                </p>
-
-                <ul className="mt-2 grid gap-x-10 sm:grid-cols-2">
-                  {current.places.map((place, index) => (
+                <ul>
+                  {current.places.map((place) => (
                     <li
                       key={place.name}
                       data-loc-place
-                      className="flex items-start gap-3 border-b border-border py-3"
+                      className="flex items-baseline justify-between gap-4 border-b border-border py-2 last:border-b-0"
                     >
-                      <span aria-hidden="true" className="mt-[0.5rem] size-1.5 shrink-0 rounded-full bg-primary" />
-                      <div className="min-w-0 flex-1">
-                        {index === 0 ? (
-                          <span className="block text-[0.65rem] font-semibold uppercase tracking-wider text-primary">
-                            {current.badge}
-                          </span>
-                        ) : null}
-                        <p className="text-sm font-medium leading-snug">{place.name}</p>
-                        <p className="mt-0.5 text-xs text-muted-foreground">{place.kind}</p>
+                      <div className="min-w-0">
+                        <p className="text-sm leading-snug sm:text-base">{place.name}</p>
+                        <p className="hidden text-xs text-muted-foreground sm:block">{place.kind}</p>
                       </div>
-                      <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-primary">
+                      <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-primary sm:text-base">
                         {place.distance}
                       </span>
                     </li>
                   ))}
                 </ul>
+                <p className="mt-3 text-xs text-muted-foreground">Approximate distances from TARC Maceo.</p>
               </div>
             </div>
           </div>
@@ -508,7 +421,7 @@ export function LocationSection() {
           {/* Map */}
           <div
             data-loc-map
-            className="relative h-72 overflow-hidden rounded-[2rem] border border-background/15 bg-background/5 lg:h-auto"
+            className="relative h-60 overflow-hidden rounded-[1.5rem] border border-background/15 bg-background/5 sm:h-72 sm:rounded-[2rem] lg:h-auto"
           >
             {loadMap ? (
               <iframe
@@ -529,26 +442,17 @@ export function LocationSection() {
               </div>
             )}
 
-            <div
-              aria-live="polite"
-              className="pointer-events-none absolute left-3 top-3 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full border border-background/20 bg-foreground/80 px-3 py-1.5 text-xs font-medium text-background backdrop-blur-md"
-            >
-              <MapPin aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
-              <span className="truncate">{current.mapLabel}</span>
-            </div>
-
             <a
               href={openMapHref}
               target="_blank"
               rel="noreferrer"
-              className="absolute bottom-3 right-3 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-background px-4 text-sm font-semibold text-foreground transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="absolute bottom-3 right-3 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-background px-4 text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Open in Maps
               <ArrowUpRight aria-hidden="true" className="size-4" />
             </a>
           </div>
         </div>
-
       </div>
     </section>
   );

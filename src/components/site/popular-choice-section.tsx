@@ -8,17 +8,14 @@ import { useIsoLayoutEffect } from "@/hooks/use-iso-layout-effect";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------
-   All content lives in this file. Photos reuse the Residences images
-   (/public/images/maceo/). Missing photos fall back to a coral tile.
+   All content lives in this file. Photos reuse the Residences images.
+   Missing photos fall back to a coral tile.
 ------------------------------------------------------------------- */
 const PHONE = "+917838544277";
 const wa = (message: string) => `https://wa.me/917838544277?text=${encodeURIComponent(message)}`;
 
-const HEADING = "Popular choice";
-const TAGLINE = "Three layouts, all ready to move in.";
 const FULL_LIST_MESSAGE = "Hello, please share the full price sheet for all residences at TARC Maceo, Sector 91.";
-
-const CYCLE_SECONDS = 4; // the statement below changes to the next layout every 4 seconds
+const CYCLE_SECONDS = 4;
 const EXIT_SECONDS = 0.45;
 
 const CHOICES = [
@@ -26,9 +23,8 @@ const CHOICES = [
     id: "2-bhk",
     name: "2 BHK",
     area: "1,310 – 1,404 sq ft",
-    headline: "smart, bright and easy to live in.",
-    accentWords: 2,
-    desc: "Open living and dining, a good fit for small families and first homes in Gurugram.",
+    headline: "Smart, bright and easy to live in.",
+    desc: "Open living and dining for small families and first homes.",
     specs: ["2 bedrooms", "Living and dining", "Covered parking"],
     image: "/Maceo-2BHK-living.png",
   },
@@ -36,9 +32,8 @@ const CHOICES = [
     id: "3-bhk",
     name: "3 BHK",
     area: "1,862 – 2,320 sq ft",
-    headline: "room for the whole family to grow.",
-    accentWords: 3,
-    desc: "Larger living areas with garden or pond views and space for a family lounge.",
+    headline: "Room for the whole family to grow.",
+    desc: "Larger living areas with garden or pond views.",
     specs: ["3 bedrooms", "Large living area", "Garden or pond views"],
     image: "/Maceo-3bhk.png",
   },
@@ -46,11 +41,19 @@ const CHOICES = [
     id: "3-bhk-study-servant",
     name: "3 BHK + Study + Servant",
     area: "Size on request",
-    headline: "space to work and space to live.",
-    accentWords: 4,
-    desc: "Three bedrooms plus a study and a servant room, made for working from home and extended families.",
+    headline: "Space to work and space to live.",
+    desc: "A study and a servant room for home offices and bigger families.",
     specs: ["3 bedrooms", "Study room", "Servant room"],
     image: "/Maceo-Servant-study-3bhk.png",
+  },
+  {
+    id: "4-bhk-servant",
+    name: "4 BHK + Servant",
+    area: "2,724 sq ft",
+    headline: "Our roomiest pick for big families.",
+    desc: "Four bedrooms and a servant room, with space for every generation.",
+    specs: ["4 bedrooms", "Servant room", "Family living"],
+    image: "/Maceo-4bhk-servant.png",
   },
 ];
 
@@ -69,7 +72,8 @@ function MaskedWords({ text, mark, className }: { text: string; mark: string; cl
     <>
       {text.split(" ").map((word, index) => (
         <Fragment key={`${index}-${word}`}>
-          <span className="inline-block overflow-hidden pb-[0.14em] align-bottom">
+          {/* padding + negative margin: g, y, p cut nahi hote */}
+          <span className="-mb-[0.18em] inline-block overflow-hidden pb-[0.18em] align-bottom">
             <span {...{ [mark]: "" }} className={cn("inline-block will-change-transform", className?.(index))}>
               {word}
             </span>
@@ -83,6 +87,8 @@ function MaskedWords({ text, mark, className }: { text: string; mark: string; cl
 export function PopularChoiceSection() {
   const reducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const barRef = useRef<HTMLSpanElement | null>(null);
   const timerRef = useRef<gsap.core.Tween | null>(null);
   const activeRef = useRef(0);
   const leaving = useRef(false);
@@ -92,7 +98,6 @@ export function PopularChoiceSection() {
   activeRef.current = active;
   const current = CHOICES[active];
 
-  /* Old details slide away, then the next layout's details rise in */
   const advance = (next: number) => {
     if (next === activeRef.current || leaving.current) return;
     const out = sectionRef.current?.querySelectorAll("[data-detail-line], [data-detail-fade]");
@@ -105,7 +110,7 @@ export function PopularChoiceSection() {
       yPercent: -110,
       autoAlpha: 0,
       duration: EXIT_SECONDS,
-      stagger: 0.025,
+      stagger: 0.02,
       ease: "power3.in",
       overwrite: true,
       onComplete: () => {
@@ -115,35 +120,49 @@ export function PopularChoiceSection() {
     });
   };
 
+  const learnMore = (index: number) => {
+    advance(index);
+    stageRef.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
+  };
+
   useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
+    const stage = stageRef.current;
+    if (!stage) return;
     const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.3 });
-    observer.observe(section);
+    observer.observe(stage);
     return () => observer.disconnect();
   }, []);
 
-  /* Infinite loop: every 4 seconds the next layout takes over the black area */
+  /* The progress bar is the timer for the next layout */
   useIsoLayoutEffect(() => {
-    timerRef.current?.kill();
-    timerRef.current = null;
-    if (reducedMotion) return;
-    timerRef.current = gsap.delayedCall(CYCLE_SECONDS - EXIT_SECONDS, () => advance((activeRef.current + 1) % N));
+    if (reducedMotion || !barRef.current) return;
+    const tween = gsap.fromTo(
+      barRef.current,
+      { scaleX: 0 },
+      {
+        scaleX: 1,
+        duration: CYCLE_SECONDS - EXIT_SECONDS,
+        ease: "none",
+        paused: true,
+        onComplete: () => advance((activeRef.current + 1) % N),
+      },
+    );
+    timerRef.current = tween;
     return () => {
-      timerRef.current?.kill();
+      tween.kill();
     };
   }, [active, reducedMotion]);
 
   useEffect(() => {
     timerRef.current?.paused(paused || !inView);
-  }, [paused, inView, active]);
+  }, [paused, inView, active, reducedMotion]);
 
   useIsoLayoutEffect(() => {
     const section = sectionRef.current;
     if (!section || reducedMotion) return;
     const lines = section.querySelectorAll("[data-detail-line]");
     const fades = section.querySelectorAll("[data-detail-fade]");
-    const a = gsap.fromTo(lines, { yPercent: 115, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.95, stagger: 0.06, ease: "power4.out" });
+    const a = gsap.fromTo(lines, { yPercent: 125, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.95, stagger: 0.05, ease: "power4.out" });
     const b = gsap.fromTo(fades, { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, stagger: 0.09, delay: 0.25, ease: "power3.out" });
     return () => {
       a.kill();
@@ -158,47 +177,40 @@ export function PopularChoiceSection() {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia(section);
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from("[data-head-word]", {
-        yPercent: 118,
-        rotate: 3,
-        autoAlpha: 0,
-        transformOrigin: "0% 100%",
-        duration: 1.2,
-        stagger: 0.09,
-        ease: "expo.out",
-        scrollTrigger: { trigger: "[data-head]", start: "top 88%", once: true },
-      });
-      gsap.from("[data-head-fade]", {
-        autoAlpha: 0,
-        y: 20,
-        duration: 0.9,
-        stagger: 0.12,
-        delay: 0.15,
-        ease: "power3.out",
-        scrollTrigger: { trigger: "[data-head]", start: "top 90%", once: true },
-      });
-      gsap.from("[data-choice]", {
-        autoAlpha: 0,
-        y: 60,
-        duration: 1.1,
-        stagger: 0.12,
-        ease: "power3.out",
-        scrollTrigger: { trigger: "[data-track]", start: "top 88%", once: true },
-      });
+      const head = { trigger: "[data-head]", start: "top 88%", once: true };
+      const track = { trigger: "[data-track]", start: "top 85%", once: true };
+      gsap.from("[data-head-word]", { yPercent: 125, duration: 1.1, stagger: 0.09, ease: "expo.out", scrollTrigger: { ...head } });
+      gsap.from("[data-head-fade]", { autoAlpha: 0, y: 20, duration: 0.9, stagger: 0.12, ease: "power3.out", scrollTrigger: { ...head } });
+      gsap.from("[data-choice]", { autoAlpha: 0, y: 70, duration: 1, stagger: 0.12, ease: "power3.out", clearProps: "all", scrollTrigger: { ...track } });
+      gsap.from("[data-choice-img]", { scale: 1.25, duration: 1.6, stagger: 0.12, ease: "power3.out", clearProps: "transform", scrollTrigger: { ...track } });
     });
     return () => mm.revert();
   }, []);
 
+  const big = "text-[2rem] font-normal leading-[1.15] tracking-[-0.04em] sm:text-5xl xl:text-6xl";
+  const round =
+    "grid size-11 place-items-center rounded-full border border-background/40 transition-colors hover:border-primary hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
   return (
-    <section id="popular-choice" ref={sectionRef} aria-labelledby="popular-heading" className="scroll-mt-20 bg-secondary pt-20 md:pt-28">
-      {/* ---------- Light top: heading row ---------- */}
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
+    <section
+      id="popular-choice"
+      ref={sectionRef}
+      aria-labelledby="popular-heading"
+      className="scroll-mt-20 bg-secondary pt-14 font-['Open_Sans',sans-serif] md:pt-20"
+    >
+      {/* ---------- Heading ---------- */}
+      <div className="mx-auto max-w-[86rem] px-5 sm:px-8 lg:px-8">
         <div data-head className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <h2 id="popular-heading" className="text-4xl font-semibold leading-[1.05] tracking-[-0.035em] md:text-5xl xl:text-6xl">
-              <MaskedWords text={HEADING} mark="data-head-word" />
+            <p data-head-fade className="text-base text-muted-foreground">
+              (Residences)
+            </p>
+            <h2 id="popular-heading" className="mt-4 text-[2rem] font-normal leading-[1.1] tracking-[-0.045em] sm:text-5xl xl:text-6xl">
+              <MaskedWords text="Popular choices." mark="data-head-word" />
             </h2>
-            <p data-head-fade className="mt-3 max-w-md text-sm font-medium text-muted-foreground sm:text-base">{TAGLINE}</p>
+            <p data-head-fade className="mt-3 text-base text-muted-foreground">
+              Four layouts for every family size.
+            </p>
           </div>
           <a
             data-head-fade
@@ -213,21 +225,27 @@ export function PopularChoiceSection() {
         </div>
       </div>
 
-      {/* ---------- Cards sit half on the light area, half on the black area ---------- */}
-      <div className="mt-10 bg-[linear-gradient(to_bottom,transparent_50%,var(--foreground)_50%)] md:mt-14">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-14">
+      {/* ---------- Cards: half on light, half on black ---------- */}
+      <div className="mt-4 bg-[linear-gradient(to_bottom,transparent_50%,var(--foreground)_50%)] md:mt-8">
+        <div className="mx-auto max-w-[86rem] sm:px-8 lg:px-8">
           <ul
             data-track
-            className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible md:gap-6 [&::-webkit-scrollbar]:hidden"
+            className="flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 py-8 [scrollbar-width:none] sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4 lg:gap-4 [&::-webkit-scrollbar]:hidden"
           >
             {CHOICES.map((item, i) => (
-              <li key={item.id} data-choice className="w-[82%] shrink-0 snap-center sm:w-auto">
-                <article className="flex h-full flex-col gap-4 rounded-[1.75rem] bg-background p-3 text-foreground shadow-[0_24px_60px_-24px_rgba(0,0,0,0.35)]">
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-primary to-foreground">
+              <li key={item.id} data-choice className="w-[88%] shrink-0 snap-start sm:w-auto">
+                <article
+                  className={cn(
+                    "group/card flex h-full flex-col gap-4 rounded-[1.75rem] bg-background p-3 text-foreground transition-[transform,box-shadow] duration-500 hover:-translate-y-2",
+                    "shadow-[0_2px_6px_rgba(0,0,0,0.06),0_18px_30px_-12px_rgba(0,0,0,0.22),0_40px_70px_-30px_rgba(0,0,0,0.55)]",
+                    "hover:shadow-[0_4px_10px_rgba(0,0,0,0.08),0_28px_44px_-14px_rgba(0,0,0,0.3),0_56px_90px_-32px_rgba(0,0,0,0.65)]",
+                  )}
+                >
+                  <div className="relative h-56 overflow-hidden lg:h-60 rounded-[1.25rem] bg-gradient-to-br from-foreground/70 to-foreground">
                     <img
+                      data-choice-img
                       src={item.image}
-                      alt=""
-                      aria-hidden="true"
+                      alt={`${item.name} at TARC Maceo`}
                       loading="lazy"
                       decoding="async"
                       onLoad={refreshTriggers}
@@ -235,37 +253,33 @@ export function PopularChoiceSection() {
                       draggable={false}
                       className="size-full object-cover"
                     />
-                    <span className="absolute left-3 top-3 rounded-full bg-background px-3 py-1 text-xs font-semibold text-primary">
+                    <span className="absolute left-3 top-3 rounded-full bg-background px-3 py-1 text-xs font-semibold text-foreground">
                       Ready to move
                     </span>
                   </div>
 
-                  <div className="flex flex-1 flex-col gap-3 px-2">
-                    <h3 className="flex items-start gap-2 text-lg font-semibold leading-tight tracking-[-0.02em] md:text-xl">
-                      <MapPin aria-hidden="true" className="mt-1 size-4 shrink-0 text-primary" />
+                  <div className="flex-1 px-2">
+                    <h3 className="flex items-start gap-2 text-xl font-normal leading-tight tracking-[-0.025em]">
+                      <MapPin aria-hidden="true" className="mt-1.5 size-4 shrink-0" />
                       {item.name}
                     </h3>
-                    <div className="flex flex-wrap gap-2 text-xs font-medium">
-                      <span className="rounded-md bg-secondary px-2.5 py-1">{item.area}</span>
-                      <span className="rounded-md bg-secondary px-2.5 py-1">{item.specs[0]}</span>
-                      <span className="rounded-md bg-secondary px-2.5 py-1 text-primary">Price on request</span>
-                    </div>
+                    <p className="mt-2 text-sm text-muted-foreground">{item.area}</p>
+                    <p className="text-sm text-muted-foreground">Price on request</p>
                   </div>
 
-                  <div className="flex items-center gap-2 px-2 pb-2">
+                  <div className="grid gap-2 px-1 pb-1 xl:grid-cols-2">
                     <a
                       href={wa(messageFor(item.name))}
                       target="_blank"
                       rel="noreferrer"
-                      className="group inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-foreground px-4 text-sm font-semibold text-background transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex min-h-11 items-center justify-center rounded-full bg-foreground px-3 text-sm font-semibold text-background transition-colors hover:bg-foreground/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       Book a visit
-                      <ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:rotate-45" />
                     </a>
                     <button
                       type="button"
-                      onClick={() => advance(i)}
-                      className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-foreground/25 px-4 text-sm font-semibold transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      onClick={() => learnMore(i)}
+                      className="inline-flex min-h-11 items-center justify-center rounded-full border border-foreground/25 px-3 text-sm font-semibold transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       Learn more
                     </button>
@@ -277,28 +291,33 @@ export function PopularChoiceSection() {
         </div>
       </div>
 
-      {/* ---------- Black area: big statement that changes by itself every 4 seconds ---------- */}
+      {/* ---------- Black area: changes every 4 seconds ---------- */}
       <div
-        className="bg-foreground px-5 pb-16 pt-14 text-background sm:px-8 md:pb-24 md:pt-20 lg:px-14"
-        onPointerEnter={() => setPaused(true)}
+        ref={stageRef}
+        className="bg-foreground px-5 pb-14 pt-8 text-background sm:px-8 md:pb-20 md:pt-12 lg:px-8"
+        onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
         onPointerLeave={() => setPaused(false)}
         onFocusCapture={() => setPaused(true)}
         onBlurCapture={() => setPaused(false)}
       >
-        <div key={current.id} className="mx-auto max-w-7xl">
-          <p className="text-3xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl md:text-6xl xl:text-7xl" aria-live="polite">
+        <div key={current.id} className="mx-auto max-w-[86rem]">
+          <p className={cn(big, "min-h-[2.3em] lg:min-h-0")} aria-live="polite">
             <MaskedWords text={`Maceo – ${current.name}`} mark="data-detail-line" className={(i) => (i >= 2 ? "text-primary" : "")} />
           </p>
-          <p className="mt-2 text-3xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl md:mt-3 md:text-right md:text-6xl xl:text-7xl">
-            <MaskedWords text={current.headline} mark="data-detail-line" className={(i) => (i < current.accentWords ? "text-primary" : "")} />
+          <p className={cn(big, "mt-1 min-h-[2.3em] text-background/70 lg:min-h-0")}>
+            <MaskedWords text={current.headline} mark="data-detail-line" />
           </p>
 
-          <div className="mt-10 grid gap-6 border-t border-background/20 pt-8 md:grid-cols-[1fr_auto] md:items-center md:gap-12">
+          <div className="mt-8 grid gap-6 border-t border-background/20 pt-8 md:grid-cols-[1fr_auto] md:items-center md:gap-12">
             <div className="max-w-xl">
-              <p data-detail-fade className="text-sm font-medium leading-relaxed text-background/75 sm:text-base">{current.desc}</p>
+              <p data-detail-fade className="min-h-[3.25rem] text-base leading-relaxed text-background/75">
+                {current.desc}
+              </p>
               <ul data-detail-fade className="mt-4 flex flex-wrap gap-2 text-sm">
                 {current.specs.map((spec) => (
-                  <li key={spec} className="rounded-full border border-background/30 px-3.5 py-1.5 font-medium">{spec}</li>
+                  <li key={spec} className="rounded-full border border-background/30 px-3.5 py-1.5">
+                    {spec}
+                  </li>
                 ))}
               </ul>
             </div>
@@ -307,22 +326,22 @@ export function PopularChoiceSection() {
                 href={wa(messageFor(current.name))}
                 target="_blank"
                 rel="noreferrer"
-                className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Get price sheet
-                <ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:rotate-45" />
+                <ArrowUpRight aria-hidden="true" className="size-4" />
               </a>
-              <a href={`tel:${PHONE}`} aria-label={`Call about the ${current.name}`} className="grid size-11 place-items-center rounded-full border border-background/40 transition-colors hover:border-primary hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <a href={`tel:${PHONE}`} aria-label={`Call about the ${current.name}`} className={round}>
                 <Phone aria-hidden="true" className="size-4" />
               </a>
-              <a href={wa(messageFor(current.name))} target="_blank" rel="noreferrer" aria-label={`WhatsApp about the ${current.name}`} className="grid size-11 place-items-center rounded-full border border-background/40 transition-colors hover:border-primary hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <a href={wa(messageFor(current.name))} target="_blank" rel="noreferrer" aria-label={`WhatsApp about the ${current.name}`} className={round}>
                 <MessageCircle aria-hidden="true" className="size-4" />
               </a>
             </div>
           </div>
         </div>
 
-        <div className="mx-auto mt-10 flex max-w-7xl items-center gap-2" role="group" aria-label="Choose a layout">
+        <div className="mx-auto mt-8 flex max-w-[86rem] items-center gap-2" role="group" aria-label="Choose a layout">
           {CHOICES.map((item, i) => (
             <button
               key={item.id}
@@ -330,8 +349,17 @@ export function PopularChoiceSection() {
               aria-label={`Show the ${item.name}`}
               aria-current={i === active}
               onClick={() => advance(i)}
-              className={cn("h-1.5 rounded-full transition-all duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", i === active ? "w-10 bg-primary" : "w-1.5 bg-background/30 hover:bg-background/60")}
-            />
+              className="flex h-11 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span
+                className={cn(
+                  "block h-1.5 overflow-hidden rounded-full bg-background/30 transition-all duration-500",
+                  i === active ? "w-12" : "w-3",
+                )}
+              >
+                {i === active ? <span key={item.id} ref={barRef} className="block h-full origin-left bg-primary" /> : null}
+              </span>
+            </button>
           ))}
         </div>
       </div>

@@ -1,275 +1,163 @@
 import { useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Building2, Dumbbell, Leaf, Route, Trees, Waves, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { useIsoLayoutEffect } from "@/hooks/use-iso-layout-effect";
-import { bookingHref } from "@/lib/maceo-content";
-import { MaskedWords } from "./masked-words";
-import { PillCta } from "./pill-cta";
 
-/* ---------- Gallery content (kept here on purpose) ----------
-   Photos: the community images in /public. Point any card at a new file to swap it;
-   `position` is the CSS object-position crop. */
-const photos = {
-  aerial: "/Hero-Macro-Main.webp",
-  courtyard: "/images/maceo-courtyard.jpg",
-  tower: "/images/maceo-tower.jpg",
-  facade: "/images/maceo-facade.jpg",
-};
+/* Apni images ke path aur alt text yahan daalo */
+const images = Array.from({ length: 10 }, (_, i) => ({
+  src: `/images/gallery-${i + 1}.jpg`,
+  alt: `TARC Maceo gallery photo ${i + 1}`,
+}));
 
-type GalleryItem = {
-  title: string;
-  text: string;
-  icon: LucideIcon;
-  image: string;
-  position: string;
-  alt: string;
-};
-
-const galleryItems: GalleryItem[] = [
-  {
-    title: "Open green spaces",
-    text: "About 80% open space, with lawns, shade and water across the community.",
-    icon: Trees,
-    image: photos.courtyard,
-    position: "50% 60%",
-    alt: "Landscaped courtyard with lawn between the Maceo towers",
-  },
-  {
-    title: "Water, close to home",
-    text: "A lily pond and a swimming pool bring water into everyday life.",
-    icon: Waves,
-    image: photos.aerial,
-    position: "46% 72%",
-    alt: "Aerial view of the pool and lawn at the centre of Maceo",
-  },
-  {
-    title: "Towers with room to breathe",
-    text: "16 towers of 13 floors, with balconies that look out onto the greens.",
-    icon: Building2,
-    image: photos.tower,
-    position: "50% 30%",
-    alt: "Maceo tower with vertical fins and balconies",
-  },
-  {
-    title: "Everything on site",
-    text: "Courts, tracks, play areas and a club, all inside the gates.",
-    icon: Dumbbell,
-    image: photos.facade,
-    position: "50% 50%",
-    alt: "White Maceo tower facade with green balconies",
-  },
-  {
-    title: "Green living",
-    text: "Rainwater harvesting, treated waste water reuse and rooftop solar panels.",
-    icon: Leaf,
-    image: photos.aerial,
-    position: "20% 40%",
-    alt: "Maceo towers rising above landscaped grounds",
-  },
-  {
-    title: "Well connected",
-    text: "Easy access to NH-8, KMP and Dwarka Expressways and the Multi-Utility Corridor.",
-    icon: Route,
-    image: photos.aerial,
-    position: "82% 45%",
-    alt: "Maceo towers on the right side of the community",
-  },
+/* Har pattern columns ki list hai: wide = chaudi, tall = portrait, stack = 2 images upar-neeche */
+type Column = "wide" | "tall" | "stack";
+const patterns: Column[][] = [
+  ["wide", "tall", "stack"],
+  ["stack", "wide"],
+  ["tall", "stack", "tall"],
 ];
+
+const widths: Record<Column, string> = {
+  wide: "w-[85vw] md:w-[46rem]",
+  tall: "w-[68vw] md:w-[23rem]",
+  stack: "w-[68vw] md:w-[28rem]",
+};
+
+/* Images ko pattern ke hisaab se columns mein baanto */
+function buildColumns() {
+  const columns: { type: Column; items: typeof images }[] = [];
+  const order = patterns.flat();
+  for (let used = 0, i = 0; used < images.length; i++) {
+    const type = order[i % order.length];
+    const count = type === "stack" ? 2 : 1;
+    columns.push({ type, items: images.slice(used, used + count) });
+    used += count;
+  }
+  return columns;
+}
+
+const columns = buildColumns();
 
 export function GallerySection() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const pinRef = useRef<HTMLDivElement | null>(null);
+  const pinned = useRef(false);
+
+  const slide = (dir: 1 | -1) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const amount = dir * track.clientWidth * 0.6;
+    /* Desktop par page scroll hi gallery chalata hai */
+    if (pinned.current) window.scrollBy({ top: amount, behavior: "smooth" });
+    else track.scrollBy({ left: amount, behavior: "smooth" });
+  };
 
   useIsoLayoutEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
-
     gsap.registerPlugin(ScrollTrigger);
-
     const mm = gsap.matchMedia(section);
 
-    /* ---------- All screens: intro entrance ---------- */
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from("[data-heading-word]", {
-        yPercent: 115,
-        duration: 1,
-        stagger: 0.08,
-        ease: "power4.out",
-        scrollTrigger: { trigger: "[data-gal-intro]", start: "top 82%", once: true },
-      });
-
-      gsap.from("[data-gal-fade]", {
-        autoAlpha: 0,
-        y: 18,
-        duration: 0.9,
+      const scrollTrigger = { trigger: section, start: "top 75%", once: true };
+      gsap.from("[data-gallery-word]", { yPercent: 125, duration: 1, stagger: 0.08, ease: "power4.out", scrollTrigger: { ...scrollTrigger } });
+      gsap.from("[data-gallery-img]", {
+        clipPath: "inset(0% 100% 0% 0% round 1rem)",
+        duration: 1.1,
         stagger: 0.12,
-        ease: "power3.out",
-        scrollTrigger: { trigger: "[data-gal-intro]", start: "top 82%", once: true },
+        ease: "power3.inOut",
+        clearProps: "clipPath",
+        scrollTrigger: { ...scrollTrigger },
       });
     });
 
-    /* ---------- Desktop: pin the stage, scroll sideways ----------
-       Below lg (and with reduced motion) the row is a normal swipeable strip. */
-    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-      const stage = section.querySelector<HTMLElement>("[data-gal-stage]");
-      const viewport = section.querySelector<HTMLElement>("[data-gal-viewport]");
-      const track = section.querySelector<HTMLElement>("[data-gal-track]");
-      const bar = section.querySelector<HTMLElement>("[data-gal-progress]");
-      if (!stage || !viewport || !track) return;
+    /* Desktop: section ruk jata hai aur neeche scroll karne par images side mein chalti hain */
+    mm.add("(min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)", () => {
+      const track = trackRef.current;
+      const pin = pinRef.current;
+      if (!track || !pin) return;
 
-      const distance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
-      if (bar) gsap.set(bar, { scaleX: 0, transformOrigin: "left center" });
+      pinned.current = true;
+      track.scrollLeft = 0;
+      gsap.set(track, { overflow: "visible", scrollSnapType: "none" });
+      const distance = () => Math.max(0, track.scrollWidth - track.clientWidth);
 
-      const slide = gsap.to(track, {
+      gsap.to(track, {
         x: () => -distance(),
         ease: "none",
         scrollTrigger: {
-          trigger: stage,
+          trigger: pin,
+          pin: true,
           start: "top top",
           end: () => `+=${distance()}`,
-          pin: true,
-          scrub: 1,
-          anticipatePin: 1,
+          scrub: 0.6,
           invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            if (bar) gsap.set(bar, { scaleX: self.progress });
-          },
+          anticipatePin: 1,
         },
       });
 
-      section.querySelectorAll<HTMLElement>("[data-gal-card]").forEach((card) => {
-        const img = card.querySelector<HTMLElement>("[data-gal-img]");
-
-        /* Cards ease up to full size as they arrive */
-        gsap.fromTo(
-          card,
-          { scale: 0.94 },
-          {
-            scale: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: card,
-              containerAnimation: slide,
-              start: "left 100%",
-              end: "left 70%",
-              scrub: true,
-            },
-          },
-        );
-
-        /* Photo drifts against the card for depth */
-        if (img) {
-          gsap.fromTo(
-            img,
-            { xPercent: -8, scale: 1.25 },
-            {
-              xPercent: 8,
-              scale: 1.25,
-              ease: "none",
-              scrollTrigger: {
-                trigger: card,
-                containerAnimation: slide,
-                start: "left right",
-                end: "right left",
-                scrub: true,
-              },
-            },
-          );
-        }
-      });
+      return () => {
+        pinned.current = false;
+      };
     });
 
     return () => mm.revert();
   }, []);
 
+  const arrow =
+    "flex size-12 items-center justify-center rounded-full border border-black/20 transition-colors hover:bg-black hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
   return (
-    <section id="gallery" ref={sectionRef} className="overflow-x-clip bg-background">
-      <div
-        data-gal-stage
-        className="flex flex-col gap-10 px-5 py-20 sm:px-8 md:py-28 lg:h-svh lg:flex-row lg:items-center lg:gap-12 lg:px-14 lg:pb-10 lg:pt-24"
-      >
-        {/* ---------- Intro (stays put while the cards move) ---------- */}
-        <div data-gal-intro className="flex shrink-0 flex-col items-start lg:w-[26rem] xl:w-[30rem]">
-          <p
-            data-gal-fade
-            className="mb-5 inline-flex items-center gap-2 rounded-full border border-border px-3.5 py-1.5 text-xs font-medium text-muted-foreground"
-          >
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
-            Gallery
-          </p>
-
-          <h2 className="text-4xl font-semibold leading-[1.04] tracking-[-0.035em] md:text-5xl xl:text-6xl">
-            <MaskedWords text="Life at Maceo, framed by green and water." highlight={["green"]} />
-          </h2>
-
-          <p data-gal-fade className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">
-            Lawns, a lily pond, a pool and 16 towers set around open courtyards. Take a look around
-            the community.
-          </p>
-
-          <div data-gal-fade className="mt-8 flex flex-wrap items-center gap-3">
-            <PillCta href={bookingHref} variant="primary" className="h-12 px-6 text-[0.95rem]">
-              Book a site visit
-            </PillCta>
-            <PillCta href="#amenities" variant="outline" className="h-12 px-6 text-[0.95rem]">
-              Explore amenities
-            </PillCta>
+    <section
+      id="gallery"
+      ref={sectionRef}
+      className="overflow-x-clip bg-[#f7f4ef] font-['Open_Sans',sans-serif] text-[#0c0c0c] [--gutter:1.25rem] sm:[--gutter:2rem] lg:[--gutter:3.5rem]"
+    >
+      <div ref={pinRef} className="flex flex-col justify-center overflow-hidden bg-[#f7f4ef] py-14 md:py-20 lg:h-svh lg:min-h-[600px] lg:py-10">
+        <div className="flex flex-col gap-6 px-[var(--gutter)] sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-base text-black/60">(Gallery)</p>
+            <h2 className="mt-5 text-[2rem] font-normal leading-[1.1] tracking-[-0.045em] sm:text-5xl lg:text-4xl xl:text-6xl">
+              {["A closer look at", "life at TARC Maceo."].map((line) => (
+                <span key={line} className="-mb-[0.15em] block overflow-hidden pb-[0.15em]">
+                  <span data-gallery-word className="block">
+                    {line}
+                  </span>
+                </span>
+              ))}
+            </h2>
           </div>
-
-          {/* Scroll progress (desktop, motion allowed) */}
-          <div className="mt-12 hidden w-full items-center gap-4 lg:motion-safe:flex">
-            <span className="shrink-0 text-xs font-medium text-muted-foreground">Scroll to explore</span>
-            <div className="h-px flex-1 bg-border">
-              <div data-gal-progress className="h-full w-full bg-foreground" />
-            </div>
+          <div className="flex gap-3">
+            <button type="button" aria-label="Previous photos" onClick={() => slide(-1)} className={arrow}>
+              <ArrowLeft className="size-5" />
+            </button>
+            <button type="button" aria-label="Next photos" onClick={() => slide(1)} className={arrow}>
+              <ArrowRight className="size-5" />
+            </button>
           </div>
         </div>
 
-        {/* ---------- Cards ---------- */}
         <div
-          data-gal-viewport
-          className="-mx-5 min-w-0 flex-1 snap-x snap-mandatory overflow-x-auto px-5 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:-mr-14 lg:mx-0 lg:snap-none lg:overflow-hidden lg:px-0 lg:[mask-image:linear-gradient(to_right,transparent,#000_3%)] [&::-webkit-scrollbar]:hidden"
+          ref={trackRef}
+          className="mt-8 flex h-[22rem] min-h-0 shrink-0 snap-x snap-mandatory scroll-px-[var(--gutter)] gap-3 overflow-x-auto px-[var(--gutter)] [scrollbar-width:none] md:h-[34rem] md:gap-4 lg:h-[min(34rem,58svh)]"
         >
-          <div data-gal-track className="flex w-max gap-4 pr-5 sm:gap-5 sm:pr-8 lg:pr-14">
-            {galleryItems.map((item, index) => {
-              const Icon = item.icon;
-              return (
-                <article
-                  key={item.title}
-                  data-gal-card
-                  className="group relative h-[26rem] w-[17rem] shrink-0 snap-start overflow-hidden rounded-[1.75rem] bg-muted sm:w-[20rem] lg:h-[min(34rem,70svh)] lg:w-[22rem] xl:w-[25rem]"
-                >
+          {columns.map((column, c) => (
+            <div key={c} className={`flex h-full shrink-0 snap-start flex-col gap-3 md:gap-4 ${widths[column.type]}`}>
+              {column.items.map((image) => (
+                <div key={image.src} data-gallery-img className="min-h-0 flex-1 overflow-hidden rounded-2xl bg-black/5">
                   <img
-                    data-gal-img
-                    src={item.image}
-                    alt={item.alt}
+                    src={image.src}
+                    alt={image.alt}
                     loading="lazy"
-                    decoding="async"
-                    draggable={false}
-                    style={{ objectPosition: item.position }}
-                    className="absolute inset-0 size-full object-cover"
+                    className="size-full object-cover transition-transform duration-700 hover:scale-105"
                   />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-foreground/85 via-foreground/15 to-transparent"
-                  />
-
-                  <span className="absolute left-5 top-5 rounded-full border border-primary-foreground/30 bg-foreground/25 px-2.5 py-1 text-xs font-medium text-primary-foreground backdrop-blur-md sm:left-6 sm:top-6">
-                    {String(index + 1).padStart(2, "0")} / {String(galleryItems.length).padStart(2, "0")}
-                  </span>
-
-                  <div className="absolute inset-x-0 bottom-0 p-5 text-primary-foreground sm:p-6">
-                    <span className="flex size-11 items-center justify-center rounded-full border border-primary-foreground/30 bg-primary-foreground/15 backdrop-blur-md transition-colors duration-300 group-hover:bg-primary">
-                      <Icon aria-hidden="true" className="size-5" />
-                    </span>
-                    <h3 className="mt-4 text-xl font-semibold leading-tight tracking-tight">{item.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-primary-foreground/85">{item.text}</p>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
     </section>
