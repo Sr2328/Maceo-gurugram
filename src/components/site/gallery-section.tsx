@@ -1,3 +1,6 @@
+/// <reference lib="dom" />
+/// <reference lib="es2020" />
+
 import { useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -15,8 +18,8 @@ const images = [
   { src: "/Balcony-tarc.png", alt: "TARC Maceo gallery photo 5" },
   { src: "/Parking-Maceo.png", alt: "TARC Maceo gallery photo 6" },
   { src: "/Rooftop Infinity Pool Skyline.png", alt: "TARC Maceo gallery photo 7" },
-  { src: "/images/gallery-8.jpg", alt: "TARC Maceo gallery photo 8" },
-  { src: "/images/gallery-9.jpg", alt: "TARC Maceo gallery photo 9" },
+  { src: "/maceo-club.png", alt: "TARC Maceo gallery photo 8" },
+  { src: "/Entrance-maceo.png", alt: "TARC Maceo gallery photo 9" },
   { src: "/images/gallery-10.jpg", alt: "TARC Maceo gallery photo 10" },
   { src: "/images/gallery-11.jpg", alt: "TARC Maceo gallery photo 11" },
   { src: "/images/gallery-12.jpg", alt: "TARC Maceo gallery photo 12" },
@@ -80,13 +83,15 @@ export function GallerySection() {
     const section = sectionRef.current;
     if (!section) return;
     gsap.registerPlugin(ScrollTrigger);
+    /* phone ka address bar hide/show hone par jhatka na lage */
+    ScrollTrigger.config({ ignoreMobileResize: true });
     const mm = gsap.matchMedia(section);
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const scrollTrigger = { trigger: section, start: "top 75%", once: true };
       gsap.from("[data-gallery-word]", { yPercent: 125, duration: 1, stagger: 0.08, ease: "power4.out", scrollTrigger: { ...scrollTrigger } });
       gsap.from("[data-gallery-img]", {
-        clipPath: "inset(0% 100% 0% 0% round 1rem)",
+        clipPath: "inset(0% 100% 0% 0% round 0.375rem)",
         duration: 1.1,
         stagger: 0.12,
         ease: "power3.inOut",
@@ -95,8 +100,8 @@ export function GallerySection() {
       });
     });
 
-    /* Desktop: section ruk jata hai aur neeche scroll karne par images side mein chalti hain */
-    mm.add("(min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)", () => {
+    /* Mobile + desktop: section ruk jata hai aur scroll karne par images side mein chalti hain */
+    mm.add("(min-height: 500px) and (prefers-reduced-motion: no-preference)", () => {
       const track = trackRef.current;
       const pin = pinRef.current;
       if (!track || !pin) return;
@@ -120,8 +125,29 @@ export function GallerySection() {
         },
       });
 
+      /* Ungli se side mein swipe karne par bhi gallery chale */
+      let lastX = 0;
+      let lastY = 0;
+      const onStart = (e: TouchEvent) => {
+        lastX = e.touches[0].clientX;
+        lastY = e.touches[0].clientY;
+      };
+      const onMove = (e: TouchEvent) => {
+        const dx = e.touches[0].clientX - lastX;
+        const dy = e.touches[0].clientY - lastY;
+        lastX = e.touches[0].clientX;
+        lastY = e.touches[0].clientY;
+        if (Math.abs(dx) > Math.abs(dy)) window.scrollBy(0, -dx * 1.4);
+      };
+      track.style.touchAction = "pan-y";
+      track.addEventListener("touchstart", onStart, { passive: true });
+      track.addEventListener("touchmove", onMove, { passive: true });
+
       return () => {
         pinned.current = false;
+        track.style.touchAction = "";
+        track.removeEventListener("touchstart", onStart);
+        track.removeEventListener("touchmove", onMove);
       };
     });
 
@@ -137,7 +163,7 @@ export function GallerySection() {
       ref={sectionRef}
       className="overflow-x-clip bg-[#f7f4ef] font-['Open_Sans',sans-serif] text-[#0c0c0c] [--gutter:1.25rem] sm:[--gutter:2rem] lg:[--gutter:3.5rem]"
     >
-      <div ref={pinRef} className="flex flex-col justify-center overflow-hidden bg-[#f7f4ef] py-14 md:py-20 lg:h-svh lg:min-h-[600px] lg:py-10">
+      <div ref={pinRef} className="flex flex-col justify-center overflow-hidden bg-[#f7f4ef] py-14 md:py-20 motion-safe:[@media(min-height:500px)]:h-svh motion-safe:[@media(min-height:500px)]:py-6">
         <div className="flex flex-col gap-6 px-[var(--gutter)] sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-base text-black/60">(Gallery)</p>
@@ -163,12 +189,12 @@ export function GallerySection() {
 
         <div
           ref={trackRef}
-          className="mt-8 flex h-[22rem] min-h-0 shrink-0 snap-x snap-mandatory scroll-px-[var(--gutter)] gap-3 overflow-x-auto px-[var(--gutter)] [scrollbar-width:none] md:h-[34rem] md:gap-4 lg:h-[min(34rem,58svh)]"
+          className="mt-8 flex h-[min(26rem,56svh)] min-h-0 shrink-0 snap-x snap-mandatory scroll-px-[var(--gutter)] gap-3 overflow-x-auto px-[var(--gutter)] [scrollbar-width:none] md:h-[min(34rem,58svh)] md:gap-4"
         >
           {columns.map((column, c) => (
             <div key={c} className={`flex h-full shrink-0 snap-start flex-col gap-3 md:gap-4 ${widths[column.type]}`}>
               {column.items.map((image) => (
-                <div key={image.src} data-gallery-img className="min-h-0 flex-1 overflow-hidden rounded-2xl bg-black/5">
+                <div key={image.src} data-gallery-img className="min-h-0 flex-1 overflow-hidden rounded-md bg-black/5">
                   <img
                     src={image.src}
                     alt={image.alt}
