@@ -10,25 +10,19 @@ import { useIsoLayoutEffect } from "@/hooks/use-iso-layout-effect";
 import { cn } from "@/lib/utils";
 import { RESIDENCES } from "@/lib/residences";
 
-/* ------------------------------------------------------------------
-   Section copy lives here. The residences themselves (names, sizes, photos, details)
-   live in @/lib/residences so this section and the detail page always match.
-------------------------------------------------------------------- */
+/* Section copy lives here; the residences themselves live in @/lib/residences */
 const PHONE = "+917838544277";
 const wa = (message: string) => `https://wa.me/917838544277?text=${encodeURIComponent(message)}`;
 
 const LABEL = "(Residences)";
-const HEADING = "Homes sized for how you live";
-const INTRO =
-  "From two-bedroom homes to a penthouse, every layout sits inside one landscaped campus with 80% open space. Sizes are indicative, so ask us for the latest plans and price sheet.";
+const HEADING = "Homes sized for how you live.";
+const INTRO = "From 2 BHK to a penthouse, on one landscaped campus. Sizes are indicative.";
 const STATS = [
   { value: "5", label: "layouts" },
   { value: "788", label: "homes" },
-  { value: "Ready", label: "to move" },
+  { value: "80%", label: "open space" },
 ];
-const ROTATE_SECONDS = 3; // how long each residence stays in the big card
-
-/* ------------------------------------------------------------------ */
+const ROTATE_SECONDS = 3;
 
 const N = RESIDENCES.length;
 const baseOrder = RESIDENCES.map((_, i) => i);
@@ -44,7 +38,8 @@ function MaskedWords({ text }: { text: string }) {
     <>
       {text.split(" ").map((word, index) => (
         <Fragment key={`${index}-${word}`}>
-          <span className="inline-block overflow-hidden pb-[0.14em] align-bottom">
+          {/* padding + negative margin: g, y, p cut nahi hote */}
+          <span className="-mb-[0.18em] inline-block overflow-hidden pb-[0.18em] align-bottom">
             <span data-heading-word className="inline-block will-change-transform">
               {word}
             </span>
@@ -55,36 +50,33 @@ function MaskedWords({ text }: { text: string }) {
   );
 }
 
-/* Details, price sheet, call and WhatsApp actions, styled for use on top of a photo */
+/* Actions on top of the big photo. Mobile: Details, Price sheet and Call in one row */
 function ActionRow({ id, name, tabbable }: { id: string; name: string; tabbable: boolean }) {
   const tab = tabbable ? 0 : -1;
+  const pill =
+    "inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 text-sm font-semibold transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none sm:px-5";
   const round =
-    "grid size-11 shrink-0 place-items-center rounded-full border border-background/40 text-background transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    "size-11 shrink-0 place-items-center rounded-full border border-background/40 text-background transition-colors hover:border-primary hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Link
-        to="/residences/$slug"
-        params={{ slug: id }}
-        tabIndex={tab}
-        className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-background px-5 text-sm font-semibold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        View details
-        <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />
+    <div className="flex items-center gap-2">
+      <Link to="/residences/$slug" params={{ slug: id }} tabIndex={tab} className={cn(pill, "bg-background text-foreground")}>
+        Details
+        <ArrowRight aria-hidden="true" className="hidden size-4 sm:block" />
       </Link>
       <a
         href={wa(messageFor(name))}
         target="_blank"
         rel="noreferrer"
         tabIndex={tab}
-        className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-background/40 px-5 text-sm font-semibold text-background transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className={cn(pill, "border border-background/40 text-background")}
       >
-        Get price sheet
-        <ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:rotate-45" />
+        Price sheet
+        <ArrowUpRight aria-hidden="true" className="hidden size-4 sm:block" />
       </a>
-      <a href={`tel:${PHONE}`} tabIndex={tab} aria-label={`Call about the ${name}`} className={round}>
+      <a href={`tel:${PHONE}`} tabIndex={tab} aria-label={`Call about the ${name}`} className={cn(round, "grid")}>
         <Phone aria-hidden="true" className="size-4" />
       </a>
-      <a href={wa(messageFor(name))} target="_blank" rel="noreferrer" tabIndex={tab} aria-label={`WhatsApp about the ${name}`} className={round}>
+      <a href={wa(messageFor(name))} target="_blank" rel="noreferrer" tabIndex={tab} aria-label={`WhatsApp about the ${name}`} className={cn(round, "hidden sm:grid")}>
         <MessageCircle aria-hidden="true" className="size-4" />
       </a>
     </div>
@@ -105,7 +97,6 @@ export function ResidencesSection() {
   const big = order[0];
   bigRef.current = big;
 
-  /* Make `index` the big card; the rest follow in their natural order */
   const goTo = (index: number) => {
     if (bigRef.current === index || !gridRef.current) return;
     gsap.registerPlugin(Flip);
@@ -113,15 +104,22 @@ export function ResidencesSection() {
     setOrder([...baseOrder.slice(index), ...baseOrder.slice(0, index)]);
   };
 
+  /* Card tap: on phones, bring the big card back into view */
+  const select = (index: number) => {
+    goTo(index);
+    if (window.matchMedia("(max-width: 639px)").matches) {
+      gridRef.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    }
+  };
+
   useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
+    const grid = gridRef.current;
+    if (!grid) return;
     const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.3 });
-    observer.observe(section);
+    observer.observe(grid);
     return () => observer.disconnect();
   }, []);
 
-  /* Smoothly move every card to its new slot (FLIP) */
   useIsoLayoutEffect(() => {
     const state = flipState.current;
     if (!state) return;
@@ -131,7 +129,6 @@ export function ResidencesSection() {
     Flip.from(state, { duration: 1.05, ease: "power3.inOut", scale: false, nested: true, absolute: false, overwrite: "auto" });
   }, [order, reducedMotion]);
 
-  /* Progress bar of the current residence; when it fills, the next one takes the big card */
   useIsoLayoutEffect(() => {
     segRefs.current.forEach((el, i) => {
       if (el) gsap.set(el, { scaleX: reducedMotion && i === big ? 1 : 0 });
@@ -163,42 +160,18 @@ export function ResidencesSection() {
     const mm = gsap.matchMedia(section);
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from("[data-label]", { autoAlpha: 0, y: 14, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: "[data-label]", start: "top 92%", once: true } });
-      gsap.from("[data-heading-word]", {
-        yPercent: 118,
-        rotate: 3,
-        autoAlpha: 0,
-        transformOrigin: "0% 100%",
-        duration: 1.25,
-        stagger: 0.09,
-        ease: "expo.out",
-        scrollTrigger: { trigger: "[data-heading]", start: "top 88%", once: true },
-      });
-      gsap.from("[data-intro] > *", {
-        autoAlpha: 0,
-        y: 26,
-        duration: 1,
-        stagger: 0.14,
-        delay: 0.2,
-        ease: "power3.out",
-        scrollTrigger: { trigger: "[data-intro]", start: "top 90%", once: true },
-      });
+      const head = { trigger: "[data-heading]", start: "top 88%", once: true };
+      gsap.from("[data-heading-word]", { yPercent: 125, duration: 1.2, stagger: 0.08, ease: "expo.out", scrollTrigger: { ...head } });
+      gsap.from("[data-fade]", { autoAlpha: 0, y: 22, duration: 0.9, stagger: 0.12, ease: "power3.out", scrollTrigger: { ...head } });
       gsap.from("[data-card]", {
         autoAlpha: 0,
-        y: 56,
-        duration: 1.1,
+        y: 48,
+        duration: 1,
         stagger: 0.1,
         ease: "power3.out",
-        clearProps: "all",
+        /* "all" mat karna: wo inline `order` style bhi hata deta hai */
+        clearProps: "transform,opacity,visibility",
         scrollTrigger: { trigger: "[data-grid]", start: "top 88%", once: true },
-      });
-      gsap.from("[data-seg]", {
-        scaleX: 0,
-        transformOrigin: "left",
-        duration: 0.8,
-        stagger: 0.08,
-        ease: "power3.out",
-        scrollTrigger: { trigger: "[data-progress]", start: "top 95%", once: true },
       });
     });
 
@@ -210,44 +183,50 @@ export function ResidencesSection() {
       id="residences"
       ref={sectionRef}
       aria-labelledby="residences-heading"
-      className="scroll-mt-20 bg-background px-5 py-20 sm:px-8 md:py-28 lg:px-14"
+      className="scroll-mt-20 bg-background px-4 py-14 font-['Open_Sans',sans-serif] sm:px-8 md:py-20 lg:px-14"
     >
       <div className="mx-auto max-w-7xl">
-        {/* ---------- Top: heading left, copy right, bottoms aligned ---------- */}
+        {/* ---------- Header ---------- */}
         <div className="grid gap-8 lg:grid-cols-2 lg:items-end lg:gap-20">
           <div>
-            <p data-label className="mb-5 text-sm text-muted-foreground">{LABEL}</p>
+            <p data-fade className="text-base text-muted-foreground">
+              {LABEL}
+            </p>
             <h2
               id="residences-heading"
               data-heading
-              className="max-w-xl text-4xl font-semibold leading-[1.05] tracking-[-0.035em] md:text-5xl xl:text-6xl"
+              className="mt-4 max-w-xl text-[2rem] font-normal leading-[1.1] tracking-[-0.045em] sm:text-5xl xl:text-6xl"
             >
               <MaskedWords text={HEADING} />
             </h2>
           </div>
-          <div data-intro className="max-w-xl lg:justify-self-end">
-            <p className="text-sm font-medium leading-relaxed text-muted-foreground sm:text-base">{INTRO}</p>
-            <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-border pt-6">
+          <div className="w-full max-w-xl lg:justify-self-end">
+            <p data-fade className="text-base leading-relaxed text-muted-foreground">
+              {INTRO}
+            </p>
+            <dl data-fade className="mt-6 grid grid-cols-3 gap-4">
               {STATS.map((stat) => (
-                <div key={stat.label}>
+                <div key={stat.label} className="border-t-2 border-foreground pt-3">
                   <dt className="sr-only">{stat.label}</dt>
-                  <dd className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">{stat.value}</dd>
-                  <p aria-hidden="true" className="mt-0.5 text-sm text-muted-foreground">{stat.label}</p>
+                  <dd className="text-3xl font-normal tracking-[-0.04em] sm:text-4xl">{stat.value}</dd>
+                  <dd aria-hidden="true" className="text-sm text-muted-foreground">
+                    {stat.label}
+                  </dd>
                 </div>
               ))}
             </dl>
           </div>
         </div>
 
-        {/* ---------- Bento: one big card + four small, they swap every few seconds ---------- */}
+        {/* ---------- Bento: one big card + four small ---------- */}
         <ul
           ref={gridRef}
           data-grid
-          onPointerEnter={() => setPaused(true)}
+          onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
           onPointerLeave={() => setPaused(false)}
-          onFocusCapture={() => setPaused(true)}
+          onFocusCapture={(e) => e.target.matches(":focus-visible") && setPaused(true)}
           onBlurCapture={() => setPaused(false)}
-          className="mt-12 grid auto-rows-[10.5rem] grid-cols-2 gap-3 sm:auto-rows-[12.5rem] md:mt-16 md:gap-4 lg:auto-rows-[17rem] lg:grid-cols-4"
+          className="mt-10 grid scroll-mt-20 auto-rows-[9rem] grid-cols-2 gap-3 sm:auto-rows-[13rem] md:mt-14 md:gap-4 lg:auto-rows-[17rem] lg:grid-cols-4"
         >
           {RESIDENCES.map((item, i) => {
             const isBig = i === big;
@@ -256,22 +235,22 @@ export function ResidencesSection() {
                 key={item.id}
                 data-card
                 style={{ order: order.indexOf(i) }}
-                className={cn(isBig ? "col-span-2 row-span-2" : "col-span-1 row-span-1")}
+                className={isBig ? "col-span-2 row-span-3 sm:row-span-2" : "col-span-1 row-span-1"}
               >
                 <article
                   role={isBig ? undefined : "button"}
                   tabIndex={isBig ? undefined : 0}
                   aria-label={isBig ? undefined : `Show the ${item.name}`}
-                  onClick={isBig ? undefined : () => goTo(i)}
+                  onClick={isBig ? undefined : () => select(i)}
                   onKeyDown={(e) => {
                     if (!isBig && (e.key === "Enter" || e.key === " ")) {
                       e.preventDefault();
-                      goTo(i);
+                      select(i);
                     }
                   }}
                   className={cn(
-                    "group relative isolate flex size-full flex-col justify-between overflow-hidden bg-gradient-to-br from-primary to-foreground text-background",
-                    isBig ? "rounded-[1.75rem] md:rounded-[2rem]" : "cursor-pointer rounded-[1.25rem] md:rounded-[1.75rem]",
+                    "group relative isolate flex size-full flex-col justify-between overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-primary to-foreground text-background md:rounded-[1.75rem]",
+                    !isBig && "cursor-pointer",
                   )}
                 >
                   <img
@@ -288,45 +267,46 @@ export function ResidencesSection() {
                       isBig ? "scale-100" : "scale-110 group-hover:scale-100",
                     )}
                   />
-                  <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-foreground/80 via-foreground/10 to-foreground/10" />
+                  <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-foreground/90 via-foreground/25 to-foreground/10" />
 
-                  <span className="m-3 w-fit rounded-full bg-foreground/55 px-3 py-1 text-xs font-medium backdrop-blur-md md:m-4">
+                  <span className="m-2.5 w-fit rounded-full bg-foreground/55 px-2.5 py-1 text-[0.6875rem] backdrop-blur-md sm:m-4 sm:text-xs">
                     {isBig ? "Ready to move" : item.area}
                   </span>
 
-                  <div className="p-3 md:p-5">
-                    {/* details only on the big card; absolute-free so they never fight the FLIP move */}
-                    <div
-                      aria-hidden={!isBig}
-                      className={cn(
-                        "grid transition-[grid-template-rows,opacity] duration-700",
-                        isBig ? "grid-rows-[1fr] opacity-100 delay-500" : "grid-rows-[0fr] opacity-0",
-                      )}
-                    >
-                      <div className="overflow-hidden">
-                        <p className="max-w-md text-sm leading-relaxed text-background/85 md:text-base">{item.desc}</p>
-                        <div className="my-3 flex flex-wrap gap-2 text-xs font-medium">
-                          <span className="rounded-md bg-background/20 px-2.5 py-1 backdrop-blur-sm">Price on request</span>
-                          <span className="rounded-md bg-background/20 px-2.5 py-1 backdrop-blur-sm">{item.area}</span>
-                        </div>
-                        <ActionRow id={item.id} name={item.name} tabbable={isBig} />
-                      </div>
-                    </div>
-
-                    <div className="mt-2 flex items-end justify-between gap-3">
+                  <div className="p-3 sm:p-4 md:p-5">
+                    <div className="flex items-end justify-between gap-2">
                       <h3
                         className={cn(
-                          "font-semibold leading-tight tracking-[-0.02em] transition-[font-size] duration-700",
-                          isBig ? "text-2xl md:text-4xl" : "text-base md:text-xl",
+                          "font-normal leading-tight tracking-[-0.025em]",
+                          isBig ? "text-2xl sm:text-3xl md:text-4xl" : "text-sm sm:text-lg md:text-xl",
                         )}
                       >
                         {item.name}
                       </h3>
                       {!isBig ? (
-                        <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-background text-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground md:size-10">
+                        <span aria-hidden="true" className="hidden size-10 shrink-0 place-items-center rounded-full bg-background text-foreground sm:grid">
                           <ArrowUpRight className="size-4 transition-transform group-hover:rotate-45" />
                         </span>
                       ) : null}
+                    </div>
+
+                    {/* details only on the big card */}
+                    <div
+                      aria-hidden={!isBig}
+                      className={cn(
+                        "grid transition-[grid-template-rows,opacity] duration-700",
+                        isBig ? "grid-rows-[1fr] opacity-100 delay-500" : "invisible grid-rows-[0fr] opacity-0",
+                      )}
+                    >
+                      <div className="overflow-hidden">
+                        <p className="mt-2 line-clamp-2 max-w-md text-sm leading-relaxed text-background/85 md:line-clamp-3 md:text-base">
+                          {item.desc}
+                        </p>
+                        <p className="my-3 text-sm">
+                          {item.area} · Price on request
+                        </p>
+                        <ActionRow id={item.id} name={item.name} tabbable={isBig} />
+                      </div>
                     </div>
                   </div>
                 </article>
@@ -335,8 +315,8 @@ export function ResidencesSection() {
           })}
         </ul>
 
-        {/* ---------- Progress: one segment per residence, the active one fills in 3 seconds ---------- */}
-        <div data-progress className="mt-6 flex items-center gap-4">
+        {/* ---------- Progress ---------- */}
+        <div className="mt-3 flex items-center gap-4">
           <p className="w-14 shrink-0 text-sm text-muted-foreground" aria-hidden="true">
             <span className="font-semibold text-foreground">0{big + 1}</span> / 0{N}
           </p>
@@ -348,9 +328,9 @@ export function ResidencesSection() {
                 aria-label={`Show the ${item.name}`}
                 aria-current={i === big}
                 onClick={() => goTo(i)}
-                className="group relative h-6 flex-1 focus-visible:outline-none"
+                className="relative h-11 flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span data-seg className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-border">
+                <span className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-border">
                   <span
                     ref={(el) => {
                       segRefs.current[i] = el;
