@@ -8,12 +8,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useIsoLayoutEffect } from "@/hooks/use-iso-layout-effect";
 import { cn } from "@/lib/utils";
 
-/* ------------------------------------------------------------------
-   All hero content lives in this file.
-   HERO_BG: save your photo in /public (the repo root of public files) with this exact name.
-   An optimised copy, Main-hero-Tarc.webp (355 KB instead of 2.9 MB), is included:
-   to use it, change the extension below to .webp.
-------------------------------------------------------------------- */
+/* All hero content lives in this file. An optimised Main-hero-Tarc.webp (355 KB) also
+   exists: change the extension below to use it. */
 const HERO_BG = "/Main-hero-Tarc.png";
 const HERO_ALT = "TARC Maceo towers and entrance in Sector 91, Gurugram";
 
@@ -23,9 +19,8 @@ const LEAD_ENDPOINT = ""; // Formspree / Web3Forms / Apps Script URL. Empty = th
 
 const TITLE = "Maceo";
 const EYEBROW = "Sector 91, Gurugram · by Anant Raj (TARC)";
-const SUBTITLE = "Ready-to-move 2, 3 and 4 BHK apartments in Sector 91, Gurugram";
-const DESCRIPTION =
-  "A completed, gated community by Anant Raj (TARC) on 15.58 acres with 80% open space, a lily pond and covered parking, minutes from NH-8, the KMP Expressway and the Dwarka Expressway.";
+const SUBTITLE = "Ready-to-move 2, 3 and 4 BHK homes.";
+const DESCRIPTION = "A gated community on 15.58 acres with 80% open space, close to NH-8, KMP and Dwarka Expressway.";
 const H1_TEXT = "TARC Maceo: ready-to-move 2, 3 and 4 BHK apartments in Sector 91, Gurugram";
 const STATS = [
   { value: "15.58", label: "acres of land" },
@@ -35,8 +30,6 @@ const STATS = [
 ];
 const INTERESTS = ["2 BHK", "3 BHK", "3 BHK + Study + Servant", "4 BHK + Servant", "Penthouse", "Not sure yet"];
 
-/* ------------------------------------------------------------------ */
-
 const wa = (message: string) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 const refreshTriggers = () => ScrollTrigger.refresh();
 const hideBroken = (e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -45,8 +38,7 @@ const hideBroken = (e: React.SyntheticEvent<HTMLImageElement>) => {
 
 type Status = "idle" | "sending" | "sent" | "whatsapp";
 
-/* A dropdown that matches the site (the browser's own option list cannot be styled).
-   Keyboard: arrows, Home/End, Enter or Space to choose, Escape to close. */
+/* Custom dropdown. Keyboard: arrows, Home/End, Enter or Space, Escape. */
 function InterestSelect({ name, options, className }: { name: string; options: string[]; className: string }) {
   const id = useId();
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -112,7 +104,8 @@ function InterestSelect({ name, options, className }: { name: string; options: s
           id={id}
           role="listbox"
           aria-label="Interested in"
-          className="absolute inset-x-0 top-full z-30 mt-2 max-h-64 overflow-auto rounded-2xl border border-border bg-background p-1.5 text-foreground shadow-[0_28px_60px_-20px_rgba(0,0,0,0.5)] animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 duration-200"
+          /* opens upward so the hero card never cuts it off */
+          className="absolute inset-x-0 bottom-full z-30 mb-2 max-h-64 overflow-auto rounded-2xl border border-border bg-background p-1.5 text-foreground shadow-[0_28px_60px_-20px_rgba(0,0,0,0.5)] animate-in fade-in-0 slide-in-from-bottom-2 duration-200"
         >
           {options.map((option, index) => {
             const selected = option === value;
@@ -124,9 +117,9 @@ function InterestSelect({ name, options, className }: { name: string; options: s
                 onPointerEnter={() => setHighlight(index)}
                 onClick={() => choose(index)}
                 className={cn(
-                  "flex min-h-10 cursor-pointer items-center justify-between gap-3 rounded-xl px-3 text-sm transition-colors",
-                  index === highlight ? "bg-secondary" : "",
-                  selected ? "font-semibold text-primary" : "",
+                  "flex min-h-10 cursor-pointer items-center justify-between gap-3 rounded-xl px-3 text-sm",
+                  index === highlight && "bg-secondary",
+                  selected && "font-semibold",
                 )}
               >
                 {option}
@@ -145,8 +138,9 @@ function LeadForm({ nameRef }: { nameRef: React.RefObject<HTMLInputElement | nul
   const [error, setError] = useState("");
   const [resetKey, setResetKey] = useState(0);
   const openedAt = useRef(Date.now());
+  /* text-base on phones stops iOS from zooming into the input */
   const field =
-    "w-full rounded-xl border border-border bg-secondary px-4 py-2.5 text-sm xl:py-3 text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus-visible:ring-2 focus-visible:ring-ring/40";
+    "w-full min-h-12 rounded-xl border border-border bg-secondary px-4 py-2.5 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:text-sm";
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -200,11 +194,11 @@ function LeadForm({ nameRef }: { nameRef: React.RefObject<HTMLInputElement | nul
       <button
         type="submit"
         disabled={status === "sending"}
-        className="group inline-flex min-h-12 items-center justify-between gap-3 rounded-full bg-foreground p-1.5 pl-5 text-sm font-semibold text-background transition-colors hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+        className="group inline-flex min-h-12 items-center justify-between gap-3 rounded-full bg-foreground p-1.5 pl-5 text-sm font-semibold text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
       >
         {status === "sending" ? "Sending…" : "Request a call back"}
-        <span className="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground transition-colors group-hover:bg-background group-hover:text-primary">
-          <ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:rotate-45" />
+        <span className="grid size-9 place-items-center rounded-full bg-background text-foreground transition-transform duration-300 group-hover:rotate-45">
+          <ArrowUpRight aria-hidden="true" className="size-4" />
         </span>
       </button>
     </form>
@@ -227,55 +221,55 @@ export function HeroSection() {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia(hero);
 
-    mm.add({ wide: "(min-width: 1024px)" }, (ctx) => {
-      const { wide } = ctx.conditions as { wide: boolean };
-      const range = { trigger: hero, start: "top top", end: "bottom top" } as const;
+    mm.add({ wide: "(min-width: 1024px)", narrow: "(max-width: 1023px)" }, (ctx) => {
+      const wide = Boolean(ctx.conditions?.wide);
+      const range = { trigger: hero, start: "top top", end: "bottom top" };
 
-      /* ---------- Intro ---------- */
       gsap
         .timeline({ defaults: { ease: "power4.out" }, delay: 0.05 })
         .from("[data-hero-img]", { scale: 1.2, transformOrigin: "50% 0%", duration: 2.2, ease: "power3.out" }, 0)
-        .from("[data-hero-eyebrow]", { autoAlpha: 0, y: 14, duration: 0.8 }, 0.5)
-        .from("[data-title-letter]", { yPercent: 115, duration: 1.3, stagger: 0.08 }, 0.6)
-        .from("[data-hero-sub]", { autoAlpha: 0, y: 16, duration: 0.9 }, 1.1)
-        .from("[data-hero-cta]", { autoAlpha: 0, y: 20, scale: 0.95, duration: 0.8, stagger: 0.09, clearProps: "all" }, 1.25)
-        .from("[data-form-card]", { autoAlpha: 0, x: wide ? 60 : 0, y: wide ? 0 : 40, duration: 1.1 }, 1.0)
-        .from("[data-stat]", { autoAlpha: 0, y: 18, duration: 0.8, stagger: 0.1 }, 1.3)
-        .fromTo("[data-stat-line]", { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: "power3.inOut" }, 1.5);
+        .from("[data-hero-eyebrow]", { autoAlpha: 0, y: 14, duration: 0.8 }, 0.4)
+        .from("[data-title-letter]", { yPercent: 115, duration: 1.2, stagger: 0.08 }, 0.5)
+        .from("[data-hero-sub]", { autoAlpha: 0, y: 18, filter: "blur(8px)", duration: 0.9, stagger: 0.12, clearProps: "filter" }, 0.9)
+        .from("[data-hero-cta]", { autoAlpha: 0, y: 20, duration: 0.8, stagger: 0.09, clearProps: "all" }, 1.1)
+        .from("[data-form-card]", { autoAlpha: 0, x: wide ? 60 : 0, y: wide ? 0 : 40, duration: 1.1 }, 0.9)
+        .from("[data-stat]", { autoAlpha: 0, y: 18, duration: 0.8, stagger: 0.1 }, 1.2)
+        .from("[data-stat-line]", { scaleX: 0, duration: 1.1, stagger: 0.1, ease: "power3.inOut" }, 1.2);
 
-      /* ---------- Scroll ---------- */
-      // the photo drifts slower than the page
+      /* Scroll: photo drifts; parallax on desktop only */
       gsap.to("[data-hero-img]", { yPercent: wide ? -6 : -4, ease: "none", scrollTrigger: { ...range, scrub: true } });
-      // the thin line under the stats fills as you scroll (like a progress bar)
-      gsap.fromTo(
-        "[data-stat-fill]",
-        { scaleX: 0 },
-        { scaleX: 1, ease: "none", scrollTrigger: { ...range, end: "bottom 35%", scrub: 0.5 } },
-      );
-      // title and form lift away at different speeds
-      gsap.to("[data-hero-left]", { y: wide ? -60 : -24, autoAlpha: 0.15, ease: "none", scrollTrigger: { ...range, end: "bottom 45%", scrub: 0.6 } });
-      gsap.to("[data-form-scroll]", { y: wide ? -50 : -16, ease: "none", scrollTrigger: { ...range, scrub: 0.8 } });
-      // the card eases smaller as the next section arrives
-      gsap.to("[data-hero-card]", {
-        scale: 0.96,
-        borderRadius: 40,
-        transformOrigin: "50% 100%",
-        ease: "none",
-        scrollTrigger: { trigger: hero, start: "bottom 85%", end: "bottom top", scrub: true },
-      });
+      if (wide) {
+        gsap.to("[data-hero-left]", { y: -60, autoAlpha: 0.15, ease: "none", scrollTrigger: { ...range, end: "bottom 45%", scrub: 0.6 } });
+        gsap.to("[data-form-scroll]", { y: -50, ease: "none", scrollTrigger: { ...range, scrub: 0.8 } });
+        gsap.to("[data-hero-card]", {
+          scale: 0.96,
+          borderRadius: 40,
+          transformOrigin: "50% 100%",
+          ease: "none",
+          scrollTrigger: { trigger: hero, start: "bottom 85%", end: "bottom top", scrub: true },
+        });
+      }
     });
 
     void document.fonts?.ready.then(() => ScrollTrigger.refresh());
     return () => mm.revert();
   }, [reducedMotion]);
 
+  const iconButton =
+    "grid size-12 shrink-0 place-items-center rounded-full border border-background/50 backdrop-blur-sm transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
   return (
-    <section id="top" ref={heroRef} aria-label="TARC Maceo, Sector 91, Gurugram" className="relative scroll-mt-24 px-3 pb-3 pt-3">
+    <section
+      id="top"
+      ref={heroRef}
+      aria-label="TARC Maceo, Sector 91, Gurugram"
+      className="relative scroll-mt-24 p-2 font-['Open_Sans',sans-serif] sm:p-3"
+    >
       <div
         data-hero-card
-        className="relative isolate flex min-h-[max(40rem,calc(100svh-1.5rem))] flex-col overflow-hidden rounded-[1.75rem] bg-foreground text-background md:rounded-[2rem]"
+        className="relative isolate flex min-h-[max(40rem,calc(100svh-1.5rem))] flex-col overflow-hidden rounded-[1.5rem] bg-foreground text-background md:rounded-[2rem]"
       >
-        {/* ---------- Photo: top part on phones (fades into black), full card on desktop ---------- */}
+        {/* Photo: top part on phones and tablets, full card on desktop */}
         <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[62svh] overflow-hidden sm:h-[68svh] lg:h-full">
           <img
             data-hero-img
@@ -290,20 +284,17 @@ export function HeroSection() {
             draggable={false}
             className="absolute inset-x-0 top-0 h-[112%] w-full object-cover object-[62%_top] sm:object-[58%_top] lg:object-[50%_top]"
           />
-          {/* readability: fades to black at the bottom on phones, darkens the left and bottom on desktop */}
           <div className="absolute inset-0 bg-gradient-to-b from-foreground/45 via-foreground/5 to-foreground lg:bg-gradient-to-t lg:from-foreground/85 lg:via-foreground/10 lg:to-foreground/25" />
           <div className="absolute inset-0 hidden bg-gradient-to-r from-foreground/55 via-transparent to-transparent lg:block" />
         </div>
 
-        {/* ---------- Content ---------- */}
-        <div className="relative z-10 mt-auto grid gap-8 px-5 pb-6 pt-[34svh] sm:px-8 sm:pt-[38svh] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-10 lg:px-14 lg:pb-10 lg:pt-32">
-          {/* left: title, subtitle, CTAs */}
+        <div className="relative z-10 mt-auto grid gap-10 px-4 pb-5 pt-[32svh] sm:px-8 sm:pb-8 sm:pt-[38svh] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:px-14 lg:pb-10 lg:pt-32">
           <div data-hero-left className="lg:pb-2">
-            <p data-hero-eyebrow className="mb-3 flex items-center gap-2 text-sm font-medium text-background/90 sm:text-base">
-              <MapPin aria-hidden="true" className="size-4 shrink-0 text-primary" />
+            <p data-hero-eyebrow className="mb-3 flex items-start gap-2 text-sm text-background/90 sm:text-base">
+              <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
               {EYEBROW}
             </p>
-            <h1 className="text-[clamp(4rem,12.5vw,10.5rem)] font-light leading-[0.85] tracking-[-0.05em]">
+            <h1 className="text-[clamp(4.5rem,23vw,8rem)] font-normal leading-[0.9] tracking-[-0.06em] lg:text-[clamp(7rem,11vw,10.5rem)]">
               <span className="sr-only">{H1_TEXT}</span>
               <span aria-hidden="true" className="flex">
                 {TITLE.split("").map((letter, index) => (
@@ -315,26 +306,25 @@ export function HeroSection() {
                 ))}
               </span>
             </h1>
-            <p data-hero-sub className="mt-4 max-w-xl text-balance text-xl font-semibold leading-snug tracking-[-0.01em] sm:text-2xl">{SUBTITLE}</p>
-            <p data-hero-sub className="mt-3 max-w-xl text-pretty text-sm leading-relaxed text-background/80 sm:text-base">{DESCRIPTION}</p>
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            <p data-hero-sub className="mt-2 max-w-xl text-balance text-2xl font-normal leading-snug tracking-[-0.03em] sm:text-3xl">
+              {SUBTITLE}
+            </p>
+            <p data-hero-sub className="mt-3 max-w-lg text-sm leading-relaxed text-background/80 sm:text-base">
+              {DESCRIPTION}
+            </p>
+            <div className="mt-6 flex items-center gap-2.5">
               <button
                 data-hero-cta
                 type="button"
                 onClick={focusForm}
-                className="group inline-flex min-h-12 items-center gap-3 rounded-full bg-primary p-1.5 pr-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group inline-flex min-h-12 flex-1 items-center justify-between gap-3 rounded-full bg-background p-1.5 pl-5 text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none"
               >
-                <span className="grid size-9 place-items-center rounded-full bg-background text-primary">
-                  <ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:rotate-45" />
-                </span>
                 Book a site visit
+                <span className="grid size-9 place-items-center rounded-full bg-foreground text-background transition-transform duration-300 group-hover:rotate-45">
+                  <ArrowUpRight aria-hidden="true" className="size-4" />
+                </span>
               </button>
-              <a
-                data-hero-cta
-                href={`tel:${PHONE}`}
-                aria-label="Call TARC Maceo"
-                className="grid size-12 place-items-center rounded-full border border-background/50 backdrop-blur-sm transition-colors hover:border-primary hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
+              <a data-hero-cta href={`tel:${PHONE}`} aria-label="Call TARC Maceo" className={iconButton}>
                 <Phone aria-hidden="true" className="size-4" />
               </a>
               <a
@@ -343,41 +333,39 @@ export function HeroSection() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="WhatsApp TARC Maceo"
-                className="grid size-12 place-items-center rounded-full border border-background/50 backdrop-blur-sm transition-colors hover:border-primary hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className={iconButton}
               >
                 <MessageCircle aria-hidden="true" className="size-4" />
               </a>
             </div>
           </div>
 
-          {/* right: form (top) and stats (bottom). On phones the stats come first, then the form */}
-          <div className="flex flex-col gap-8 lg:ml-auto lg:w-[21rem] lg:gap-8 xl:w-[22.5rem]">
+          {/* Phones: stats first, then form. Desktop: form first */}
+          <div className="flex w-full flex-col gap-8 lg:ml-auto lg:w-[21rem] xl:w-[22.5rem]">
             <div data-form-scroll className="relative z-20 order-2 lg:order-1">
               <div
                 id="hero-form"
                 data-form-card
-                className="scroll-mt-28 rounded-[1.5rem] bg-background/95 p-5 text-foreground shadow-[0_45px_100px_-30px_rgba(0,0,0,0.75),0_14px_36px_-12px_rgba(0,0,0,0.4)] ring-1 ring-white/30 backdrop-blur-md sm:p-6 xl:rounded-[1.75rem] xl:p-6"
+                className="scroll-mt-28 rounded-[1.5rem] bg-background/95 p-4 text-foreground shadow-[0_45px_100px_-30px_rgba(0,0,0,0.75),0_14px_36px_-12px_rgba(0,0,0,0.4)] backdrop-blur-md sm:p-6"
               >
-                <h2 className="text-xl font-semibold tracking-[-0.02em]">Book a site visit</h2>
-                <p className="mb-3 mt-1 text-sm text-muted-foreground">Leave your number and we will call you back.</p>
+                <h2 className="text-2xl font-normal tracking-[-0.035em]">Book a site visit</h2>
+                <p className="mb-3 mt-1 text-sm text-muted-foreground">We will call you back.</p>
                 <LeadForm nameRef={nameRef} />
               </div>
             </div>
 
-            <div className="order-1 lg:order-2">
-              <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
-                {STATS.map((stat) => (
-                  <div key={stat.label} data-stat>
-                    <dt className="sr-only">{stat.label}</dt>
-                    <dd className="text-3xl font-light leading-none tracking-[-0.03em] sm:text-2xl xl:text-[1.65rem]">{stat.value}</dd>
-                    <p aria-hidden="true" className="mt-1.5 text-xs leading-tight text-background/65">{stat.label}</p>
-                  </div>
-                ))}
-              </dl>
-              <div aria-hidden="true" data-stat-line className="relative mt-5 h-px w-full origin-left bg-background/30">
-                <span data-stat-fill className="absolute inset-0 origin-left bg-background" />
-              </div>
-            </div>
+            <dl className="order-1 grid grid-cols-4 gap-3 lg:order-2">
+              {STATS.map((stat) => (
+                <div key={stat.label} data-stat className="relative pt-3">
+                  <span data-stat-line aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 origin-left bg-background" />
+                  <dt className="sr-only">{stat.label}</dt>
+                  <dd className="text-xl font-normal leading-none tracking-[-0.04em] sm:text-3xl lg:text-2xl">{stat.value}</dd>
+                  <dd aria-hidden="true" className="mt-1.5 text-[0.6875rem] leading-tight text-background/65 sm:text-xs">
+                    {stat.label}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </div>

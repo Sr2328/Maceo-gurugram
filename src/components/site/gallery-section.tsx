@@ -5,11 +5,32 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { useIsoLayoutEffect } from "@/hooks/use-iso-layout-effect";
 
-/* Apni images ke path aur alt text yahan daalo */
-const images = Array.from({ length: 10 }, (_, i) => ({
-  src: `/images/gallery-${i + 1}.jpg`,
-  alt: `TARC Maceo gallery photo ${i + 1}`,
-}));
+/* Har line = ek photo. src mein apni file ka path, alt mein photo ka naam likho.
+   Line add ya delete kar sakte ho; order hi layout tay karta hai. */
+const images = [
+  { src: "/TARC-MACEO.jpg", alt: "TARC Maceo gallery photo 1" },
+  { src: "/Tarc-maceo-Potrati.png", alt: "TARC Maceo gallery photo 2" },
+  { src: "/Aerial-tarc.png", alt: "TARC Maceo gallery photo 3" },
+  { src: "/Hero-Macro-Main.png", alt: "TARC Maceo gallery photo 4" },
+  { src: "/Balcony-tarc.png", alt: "TARC Maceo gallery photo 5" },
+  { src: "/Parking-Maceo.png", alt: "TARC Maceo gallery photo 6" },
+  { src: "/Rooftop Infinity Pool Skyline.png", alt: "TARC Maceo gallery photo 7" },
+  { src: "/images/gallery-8.jpg", alt: "TARC Maceo gallery photo 8" },
+  { src: "/images/gallery-9.jpg", alt: "TARC Maceo gallery photo 9" },
+  { src: "/images/gallery-10.jpg", alt: "TARC Maceo gallery photo 10" },
+  { src: "/images/gallery-11.jpg", alt: "TARC Maceo gallery photo 11" },
+  { src: "/images/gallery-12.jpg", alt: "TARC Maceo gallery photo 12" },
+  { src: "/images/gallery-13.jpg", alt: "TARC Maceo gallery photo 13" },
+  { src: "/images/gallery-14.jpg", alt: "TARC Maceo gallery photo 14" },
+  { src: "/images/gallery-15.jpg", alt: "TARC Maceo gallery photo 15" },
+  { src: "/images/gallery-16.jpg", alt: "TARC Maceo gallery photo 16" },
+  { src: "/images/gallery-17.jpg", alt: "TARC Maceo gallery photo 17" },
+  { src: "/images/gallery-18.jpg", alt: "TARC Maceo gallery photo 18" },
+  { src: "/images/gallery-19.jpg", alt: "TARC Maceo gallery photo 19" },
+  { src: "/images/gallery-20.jpg", alt: "TARC Maceo gallery photo 20" },
+  { src: "/images/gallery-21.jpg", alt: "TARC Maceo gallery photo 21" },
+  { src: "/images/gallery-22.jpg", alt: "TARC Maceo gallery photo 22" },
+];
 
 /* Har pattern columns ki list hai: wide = chaudi, tall = portrait, stack = 2 images upar-neeche */
 type Column = "wide" | "tall" | "stack";
