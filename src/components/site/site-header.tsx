@@ -6,11 +6,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import { cn } from "@/lib/utils";
 
-/* ------------------------------------------------------------------
-   All header content lives in this file.
-   Logo files live in /public. If your logo is dark, add a white version for the black mobile menu
-   and put its path in LOGO_ON_DARK.
-------------------------------------------------------------------- */
+/* All header content lives in this file. Logo files live in /public.
+   If your logo is dark, add a white version for the black mobile menu and put its path in LOGO_ON_DARK. */
 const LOGO = "/Maceo-logo-1.png";
 const LOGO_ON_DARK = "/Maceo-logo-1.png";
 
@@ -30,19 +27,17 @@ const LAYOUTS: Layout[] = [
 
 /* The two picture cards in the Residences menu */
 const FEATURE_CARDS = [
-  { title: "Popular choice", text: "Our three featured layouts", href: "#popular-choice", image: "/Poplar-Choice.png", external: false },
+  { title: "Popular choice", text: "Our featured layouts", href: "#popular-choice", image: "/Poplar-Choice.png", external: false },
   { title: "Book a site visit", text: "Walk the campus this week", href: BOOKING_HREF, image: "/Hero-Macro-Main.png", external: true },
 ];
 
-/* Only link to sections that exist. Add Amenities, Location, FAQ here as you build them. */
+/* Only link to sections that exist. */
 const NAV = [
-  { label: "OVERVIEW", href: "#overview", id: "overview", menu: false },
-  { label: "RESIDENCES", href: "#residences", id: "residences", menu: true },
-  { label: "POPULAR CHOICE", href: "#popular-choice", id: "popular-choice", menu: false },
-  { label: "CONTACT", href: "#hero-form", id: "", menu: false },
+  { label: "Overview", href: "#overview", id: "overview", menu: false },
+  { label: "Residences", href: "#residences", id: "residences", menu: true },
+  { label: "Popular choice", href: "#popular-choice", id: "popular-choice", menu: false },
+  { label: "Contact", href: "#hero-form", id: "", menu: false },
 ];
-
-/* ------------------------------------------------------------------ */
 
 const hideBroken = (e: React.SyntheticEvent<HTMLImageElement>) => {
   e.currentTarget.style.display = "none";
@@ -56,10 +51,14 @@ function Logo({ onDark = false, onClick }: { onDark?: boolean; onClick?: () => v
       aria-label="Maceo, back to the top"
       className="inline-flex min-h-11 shrink-0 items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <img src={onDark ? LOGO_ON_DARK : LOGO} alt="" className="h-9 w-auto sm:h-11" />
+      <img src={onDark ? LOGO_ON_DARK : LOGO} alt="" className="h-8 w-auto sm:h-10" />
     </a>
   );
 }
+
+/* Pill button used across the site: label on the left, circle on the right */
+const pill =
+  "group inline-flex min-h-11 items-center justify-between gap-3 whitespace-nowrap rounded-full p-1 pl-5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export function SiteHeader() {
   const reducedMotion = useReducedMotion();
@@ -76,7 +75,7 @@ export function SiteHeader() {
   const [mobileResOpen, setMobileResOpen] = useState(false);
   const [active, setActive] = useState("");
 
-  /* ---------- which section is on screen (for the active link) ---------- */
+  /* which section is on screen (for the active link) */
   useEffect(() => {
     const ids = NAV.map((item) => item.id).filter(Boolean);
     const observer = new IntersectionObserver(
@@ -93,7 +92,7 @@ export function SiteHeader() {
     return () => observer.disconnect();
   }, []);
 
-  /* ---------- hide on scroll down, show on scroll up (never while a menu is open) ---------- */
+  /* hide on scroll down, show on scroll up (never while a menu is open) */
   useEffect(() => {
     const header = headerRef.current;
     if (reducedMotion || !header) return;
@@ -110,7 +109,7 @@ export function SiteHeader() {
     };
   }, [reducedMotion, megaOpen, menuOpen]);
 
-  /* ---------- desktop mega menu: close on Escape or a click outside ---------- */
+  /* desktop mega menu: close on Escape or a click outside */
   useEffect(() => {
     if (!megaOpen) return;
     const onKey = (event: KeyboardEvent) => {
@@ -130,7 +129,7 @@ export function SiteHeader() {
     };
   }, [megaOpen]);
 
-  /* ---------- phone menu: lock scroll, trap focus, close on Escape, close when the screen gets wide ---------- */
+  /* phone menu: lock scroll, trap focus, close on Escape, close when the screen gets wide */
   useEffect(() => {
     if (!menuOpen) return;
     const previousOverflow = document.body.style.overflow;
@@ -175,14 +174,13 @@ export function SiteHeader() {
     if (hoverTimer.current) window.clearTimeout(hoverTimer.current);
     hoverTimer.current = window.setTimeout(() => setMegaOpen(false), 160);
   };
-
   const closeEverything = () => {
     setMegaOpen(false);
     setMenuOpen(false);
   };
 
   const linkBase =
-    "relative inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:px-4";
+    "relative inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-[0.8125rem] uppercase tracking-[0.06em] whitespace-nowrap transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:px-2.5 xl:px-4";
 
   return (
     <>
@@ -193,13 +191,13 @@ export function SiteHeader() {
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setMegaOpen(false);
         }}
-        className="sticky top-0 z-50 border-b border-border/60 bg-background/90 text-foreground backdrop-blur-xl"
+        className="sticky top-0 z-50 border-b border-border/60 bg-background/90 font-['Open_Sans',sans-serif] text-foreground backdrop-blur-xl"
       >
-        <div className="mx-auto flex h-16 max-w-[120rem] items-center justify-between gap-6 px-5 sm:h-20 sm:px-8 lg:px-10">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-[4.5rem] sm:px-8 lg:px-14">
           <Logo />
 
           {/* ---------- Desktop navigation ---------- */}
-          <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-0.5 lg:flex">
             {NAV.map((item) =>
               item.menu ? (
                 <button
@@ -229,12 +227,15 @@ export function SiteHeader() {
                   href={item.href}
                   aria-current={active === item.id && item.id ? "location" : undefined}
                   onPointerEnter={(event) => event.pointerType === "mouse" && setMegaOpen(false)}
-                  className={cn(linkBase, "hover:bg-secondary/70", active === item.id && item.id && "text-primary")}
+                  className={cn(linkBase, "hover:bg-secondary/70")}
                 >
                   {item.label}
                   <span
                     aria-hidden="true"
-                    className={cn("absolute bottom-1.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-primary transition-opacity duration-300", active === item.id && item.id ? "opacity-100" : "opacity-0")}
+                    className={cn(
+                      "absolute inset-x-2.5 bottom-1.5 xl:inset-x-4 h-0.5 origin-left bg-foreground transition-transform duration-300",
+                      active === item.id && item.id ? "scale-x-100" : "scale-x-0",
+                    )}
                   />
                 </a>
               ),
@@ -245,7 +246,7 @@ export function SiteHeader() {
             <a
               href={`tel:${PHONE}`}
               aria-label={`Call ${PHONE_DISPLAY}`}
-              className="grid size-11 place-items-center rounded-full border border-border transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="grid size-11 place-items-center rounded-full border border-border transition-colors hover:border-foreground hover:bg-foreground hover:text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Phone aria-hidden="true" className="size-4" />
             </a>
@@ -253,26 +254,46 @@ export function SiteHeader() {
               href={BOOKING_HREF}
               target="_blank"
               rel="noreferrer"
-              className="group inline-flex min-h-11 items-center gap-2.5 whitespace-nowrap rounded-full bg-primary p-1 pr-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className={cn(pill, "bg-foreground text-background transition-colors hover:bg-primary hover:text-primary-foreground")}
             >
-              <span className="grid size-9 place-items-center rounded-full bg-background text-primary">
-                <ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:rotate-45" />
-              </span>
               Book a site visit
+              <span className="grid size-9 place-items-center rounded-full bg-background text-foreground transition-transform duration-300 group-hover:rotate-45">
+                <ArrowUpRight aria-hidden="true" className="size-4" />
+              </span>
             </a>
           </div>
 
-          {/* ---------- Phone: menu button ---------- */}
-          <button
-            ref={menuButtonRef}
-            type="button"
-            aria-label="Open menu"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(true)}
-            className="grid size-11 place-items-center rounded-full border border-border transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
-          >
-            <Menu aria-hidden="true" className="size-5" />
-          </button>
+          {/* ---------- Phone and tablet: call + menu buttons ---------- */}
+          <div className="flex items-center gap-2 lg:hidden">
+            <a
+              href={`tel:${PHONE}`}
+              aria-label={`Call ${PHONE_DISPLAY}`}
+              className="grid size-11 place-items-center rounded-full border border-border transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:hidden"
+            >
+              <Phone aria-hidden="true" className="size-4" />
+            </a>
+            <a
+              href={BOOKING_HREF}
+              target="_blank"
+              rel="noreferrer"
+              className={cn(pill, "hidden bg-foreground text-background sm:inline-flex")}
+            >
+              Book a visit
+              <span className="grid size-9 place-items-center rounded-full bg-background text-foreground transition-transform duration-300 group-hover:rotate-45">
+                <ArrowUpRight aria-hidden="true" className="size-4" />
+              </span>
+            </a>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              aria-label="Open menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(true)}
+              className="grid size-11 place-items-center rounded-full border border-border transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Menu aria-hidden="true" className="size-5" />
+            </button>
+          </div>
         </div>
 
         {/* ---------- Desktop Residences menu (list left, two picture cards right) ---------- */}
@@ -287,8 +308,8 @@ export function SiteHeader() {
               transition={{ duration: reducedMotion ? 0 : 0.25, ease: [0.2, 0.7, 0.2, 1] }}
               className="absolute inset-x-0 top-full hidden border-b border-border bg-background shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)] lg:block"
             >
-              <div className="mx-auto grid max-w-[120rem] grid-cols-[1.15fr_1fr_1fr] gap-6 px-10 pb-8 pt-6">
-                <ul aria-label="Residences" className="border-t border-border">
+              <div className="mx-auto grid max-w-7xl grid-cols-[1.15fr_1fr_1fr] gap-6 px-14 pb-8 pt-6">
+                <ul aria-label="Residences" className="border-t-2 border-foreground">
                   {LAYOUTS.map((layout, index) => (
                     <motion.li
                       key={layout.name}
@@ -300,10 +321,10 @@ export function SiteHeader() {
                       <a
                         href={layout.href}
                         onClick={closeEverything}
-                        className="group flex min-h-14 items-center gap-5 px-1 transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="group flex min-h-14 items-center gap-4 px-1 transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <span className="w-6 text-xs text-muted-foreground">0{index + 1}</span>
-                        <span className="flex-1 text-lg font-medium transition-transform duration-300 group-hover:translate-x-1">{layout.name}</span>
+                        <span className="flex-1 text-lg tracking-[-0.02em] transition-transform duration-300 group-hover:translate-x-1">{layout.name}</span>
                         <span className="text-sm text-muted-foreground">{layout.meta}</span>
                       </a>
                     </motion.li>
@@ -320,7 +341,7 @@ export function SiteHeader() {
                     initial={reducedMotion ? false : { opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: reducedMotion ? 0 : 0.45, delay: reducedMotion ? 0 : 0.12 + index * 0.08 }}
-                    className="group relative isolate flex min-h-[19rem] flex-col justify-end overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-primary to-foreground p-5 text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="group relative isolate flex min-h-[18rem] flex-col justify-end overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-foreground/70 to-foreground p-5 text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <img
                       src={card.image}
@@ -335,11 +356,11 @@ export function SiteHeader() {
                     <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-foreground/80 via-foreground/10 to-transparent" />
                     <span className="flex items-end justify-between gap-3">
                       <span>
-                        <span className="block text-xl font-semibold tracking-[-0.02em]">{card.title}</span>
+                        <span className="block text-2xl font-normal tracking-[-0.03em]">{card.title}</span>
                         <span className="mt-0.5 block text-sm text-background/80">{card.text}</span>
                       </span>
-                      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-background text-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                        <ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:rotate-45" />
+                      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-background text-foreground transition-transform duration-300 group-hover:rotate-45">
+                        <ArrowUpRight aria-hidden="true" className="size-4" />
                       </span>
                     </span>
                   </motion.a>
@@ -363,9 +384,9 @@ export function SiteHeader() {
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}
             transition={{ duration: reducedMotion ? 0 : 0.5, ease: [0.76, 0, 0.24, 1] }}
-            className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-foreground px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 text-background sm:px-8"
+            className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-foreground px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[env(safe-area-inset-top)] font-['Open_Sans',sans-serif] text-background sm:px-8"
           >
-            <div className="flex h-16 items-center justify-between sm:h-20">
+            <div className="flex h-16 shrink-0 items-center justify-between sm:h-[4.5rem]">
               <Logo onDark onClick={() => setMenuOpen(false)} />
               <button
                 ref={closeButtonRef}
@@ -378,7 +399,7 @@ export function SiteHeader() {
               </button>
             </div>
 
-            <nav aria-label="Mobile navigation" className="my-6 flex flex-col border-t border-background/15">
+            <nav aria-label="Mobile navigation" className="my-4 flex flex-col border-t-2 border-background">
               {NAV.map((item, index) => {
                 const delay = reducedMotion ? 0 : 0.25 + index * 0.06;
                 const common = {
@@ -386,7 +407,7 @@ export function SiteHeader() {
                   animate: { opacity: 1, y: 0 },
                   transition: { duration: reducedMotion ? 0 : 0.45, delay },
                 } as const;
-                const row = "flex min-h-16 w-full items-center gap-4 text-left text-3xl font-semibold tracking-[-0.02em] sm:text-4xl";
+                const row = "flex min-h-[3.75rem] w-full items-center gap-4 text-left text-2xl font-normal uppercase tracking-[0.02em] sm:min-h-16 sm:text-3xl";
                 return item.menu ? (
                   <motion.div key={item.label} {...common} className="border-b border-background/15">
                     <button
@@ -396,13 +417,13 @@ export function SiteHeader() {
                       onClick={() => setMobileResOpen((open) => !open)}
                       className={cn(row, "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}
                     >
-                      <span className="w-7 text-xs font-normal text-background/50">0{index + 1}</span>
+                      <span className="w-6 text-xs tracking-normal text-background/50">0{index + 1}</span>
                       <span className="flex-1">{item.label}</span>
-                      <ChevronDown aria-hidden="true" className={cn("size-6 text-primary transition-transform duration-300", mobileResOpen && "rotate-180")} />
+                      <ChevronDown aria-hidden="true" className={cn("size-6 text-background/60 transition-transform duration-300", mobileResOpen && "rotate-180")} />
                     </button>
                     <div
                       id="mobile-residences"
-                      className={cn("grid transition-[grid-template-rows] duration-400 ease-out", mobileResOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}
+                      className={cn("grid transition-[grid-template-rows] duration-300 ease-out", mobileResOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}
                     >
                       <ul className="overflow-hidden" aria-label="Residences">
                         {LAYOUTS.map((layout) => (
@@ -411,10 +432,10 @@ export function SiteHeader() {
                               href={layout.href}
                               tabIndex={mobileResOpen ? 0 : -1}
                               onClick={() => setMenuOpen(false)}
-                              className="flex min-h-12 items-center justify-between gap-4 border-t border-background/10 py-2 pl-11 text-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                              className="flex min-h-12 items-center justify-between gap-3 border-t border-background/10 py-2 pl-10 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                               <span>{layout.name}</span>
-                              <span className="text-sm text-background/55">{layout.meta}</span>
+                              <span className="text-right text-xs text-background/55">{layout.meta}</span>
                             </a>
                           </li>
                         ))}
@@ -429,7 +450,7 @@ export function SiteHeader() {
                     onClick={() => setMenuOpen(false)}
                     className={cn(row, "border-b border-background/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}
                   >
-                    <span className="w-7 text-xs font-normal text-background/50">0{index + 1}</span>
+                    <span className="w-6 text-xs tracking-normal text-background/50">0{index + 1}</span>
                     <span className="flex-1">{item.label}</span>
                     <ArrowUpRight aria-hidden="true" className="size-6 text-background/40" />
                   </motion.a>
@@ -448,17 +469,17 @@ export function SiteHeader() {
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => setMenuOpen(false)}
-                className="group inline-flex min-h-14 items-center justify-between rounded-full bg-primary p-1.5 pl-6 text-base font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group inline-flex min-h-14 items-center justify-between rounded-full bg-background p-1.5 pl-6 text-base font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Book a site visit
-                <span className="grid size-11 place-items-center rounded-full bg-background text-primary">
+                <span className="grid size-11 place-items-center rounded-full bg-foreground text-background">
                   <ArrowUpRight aria-hidden="true" className="size-5" />
                 </span>
               </a>
               <div className="grid grid-cols-2 gap-3">
                 <a href={`tel:${PHONE}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-background/30 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <Phone aria-hidden="true" className="size-4" />
-                  Call {PHONE_DISPLAY}
+                  Call us
                 </a>
                 <a
                   href={wa("Hello, I'd like to know more about TARC Maceo.")}
@@ -470,7 +491,9 @@ export function SiteHeader() {
                   WhatsApp
                 </a>
               </div>
-              <p className="pt-2 text-center text-xs text-background/50">Sector 91, Meoka, Gurugram, Haryana 122505</p>
+              <p className="pt-2 text-center text-xs leading-relaxed text-background/55">
+                {PHONE_DISPLAY} · Sector 91, Meoka, Gurugram, Haryana 122505
+              </p>
             </motion.div>
           </motion.div>
         ) : null}

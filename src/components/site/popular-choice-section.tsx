@@ -53,7 +53,7 @@ const CHOICES = [
     headline: "Our roomiest pick for big families.",
     desc: "Four bedrooms and a servant room, with space for every generation.",
     specs: ["4 bedrooms", "Servant room", "Family living"],
-    image: "/Maceo-4bhk-servant.png",
+    image: "/Maceo-4bhk.png",
   },
 ];
 

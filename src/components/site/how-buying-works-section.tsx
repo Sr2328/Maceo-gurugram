@@ -1,13 +1,21 @@
 import { useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, Check, FileText, KeyRound, MapPin, MessageCircle } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, FileText, KeyRound, MapPin, MessageCircle } from "lucide-react";
 
 import { useIsoLayoutEffect } from "@/hooks/use-iso-layout-effect";
 import { bookingHref, phoneDisplay, phoneHref } from "@/lib/maceo-content";
 
 /* Apni Maceo image ka path yahan daalo */
 const CTA_IMAGE = "/Aerial-Maceo.png";
+
+/* Maceo logo (transparent PNG/SVG), same file jo preloader mein use hui hai */
+const LOGO_SRC = "/Maceo-logo-1.png";
+
+/* Chat CTA: WhatsApp message for a general enquiry */
+const chatHref = `https://wa.me/917838544277?text=${encodeURIComponent(
+  "Hello, I'd like to enquire about TARC Maceo, Sector 91, Gurugram.",
+)}`;
 
 const steps = [
   {
@@ -19,7 +27,7 @@ const steps = [
       "Share BHK, budget and move-in date",
       "Get options with floor plans",
     ],
-    cta: { label: "Enquire on WhatsApp", href: bookingHref },
+    cta: { label: "Enquire on WhatsApp", href: chatHref },
   },
   {
     title: "Site visit",
@@ -110,12 +118,12 @@ export function HowBuyingWorksSection() {
         });
       });
 
-      /* CTA: card opens up, image settles */
+      /* CTA: card fades in, image settles, then logo, text and buttons fade up one by one */
       gsap
         .timeline({ scrollTrigger: once("[data-cta]") })
-        .from("[data-cta]", { clipPath: "inset(12% 6% round 2rem)", autoAlpha: 0, duration: 1, ease: "power3.out", clearProps: "all" })
-        .from("[data-cta-img]", { scale: 1.25, duration: 1.4, ease: "power3.out" }, 0)
-        .from("[data-cta-item]", { ...blurIn, stagger: 0.1 }, 0.35);
+        .from("[data-cta]", { autoAlpha: 0, y: 40, duration: 1, ease: "power3.out", clearProps: "transform,opacity,visibility" })
+        .from("[data-cta-img]", { scale: 1.2, autoAlpha: 0, duration: 1.4, ease: "power3.out", clearProps: "transform,opacity,visibility" }, 0.1)
+        .from("[data-cta-item]", { ...blurIn, y: 18, stagger: 0.12 }, 0.4);
 
       return () => {
         stepEls.forEach((step) => {
@@ -221,38 +229,67 @@ export function HowBuyingWorksSection() {
       </div>
 
       {/* Instant CTA */}
-      <div className="mx-auto mt-16 max-w-[calc(80rem+2*var(--gutter))] px-[var(--gutter)] md:mt-24">
-        <div data-cta className="grid gap-3 overflow-hidden rounded-[2rem] bg-black p-3 text-white md:grid-cols-2">
-          <div className="flex flex-col items-start justify-between gap-10 p-5 sm:p-9">
-            <a
+      <div className="mx-auto mt-14 max-w-[calc(80rem+2*var(--gutter))] px-[var(--gutter)] md:mt-20">
+        <div data-cta className="grid gap-3 overflow-hidden rounded-[1.5rem] bg-black p-3 text-white sm:rounded-[2rem] md:grid-cols-2">
+          <div className="flex flex-col items-start justify-between gap-12 p-4 sm:p-8">
+            {/* Maceo logo */}
+            <img
               data-cta-item
-              href={bookingHref}
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-full border border-white/40 px-7 py-3 transition-colors hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            >
-              Enquire now
-            </a>
-            <div>
-              <h3 data-cta-item className="text-4xl font-normal tracking-[-0.035em] md:text-5xl">
+              src={LOGO_SRC}
+              alt="Maceo"
+              loading="lazy"
+              draggable={false}
+              className="h-10 w-auto sm:h-12"
+            />
+
+            <div className="w-full">
+              <h3 data-cta-item className="text-[2rem] font-normal leading-[1.1] tracking-[-0.04em] sm:text-4xl md:text-5xl">
                 Book a site visit
               </h3>
-              <p data-cta-item className="mt-4 max-w-sm text-lg leading-relaxed text-white/70">
+              <p data-cta-item className="mt-3 max-w-sm text-base leading-relaxed text-white/70 sm:text-lg">
                 Ready to move, OC received and HRERA registered.
               </p>
-              <a data-cta-item href={phoneHref} className="mt-4 inline-block min-h-11 py-2 underline underline-offset-4">
-                Call {phoneDisplay}
+
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                {/* Primary CTA: pill with arrow circle */}
+                <a
+                  data-cta-item
+                  href={bookingHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group inline-flex min-h-14 items-center justify-between gap-5 rounded-full bg-primary p-1.5 pl-6 text-base font-semibold text-primary-foreground transition-colors duration-300 hover:bg-white hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                >
+                  Book a site visit
+                  <span className="grid size-11 place-items-center rounded-full bg-white text-primary transition-[transform,background-color,color] duration-300 group-hover:rotate-45 group-hover:bg-primary group-hover:text-white">
+                    <ArrowUpRight aria-hidden="true" className="size-5" />
+                  </span>
+                </a>
+
+                {/* Chat CTA */}
+                <a
+                  data-cta-item
+                  href={chatHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group inline-flex min-h-14 items-center justify-between gap-5 rounded-full border border-primary p-1.5 pl-6 text-base font-semibold text-white transition-colors duration-300 hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  Chat on WhatsApp
+                  <span className="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground transition-[transform,background-color,color] duration-300 group-hover:-rotate-12 group-hover:bg-white group-hover:text-primary">
+                    <MessageCircle aria-hidden="true" className="size-5" />
+                  </span>
+                </a>
+              </div>
+
+              <a data-cta-item href={phoneHref} className="mt-4 inline-block min-h-11 py-2 text-white/80 underline decoration-primary decoration-2 underline-offset-4 hover:text-white">
+                Or call {phoneDisplay}
               </a>
             </div>
           </div>
-          <div className="relative min-h-64 overflow-hidden rounded-[1.5rem] bg-white/5 md:min-h-[26rem]">
+
+          <div className="relative min-h-64 overflow-hidden rounded-[1.25rem] bg-white/5 sm:rounded-[1.5rem] md:min-h-[26rem]">
             <img data-cta-img src={CTA_IMAGE} alt="TARC Maceo, Sector 91 Gurugram" loading="lazy" className="absolute inset-0 size-full object-cover" />
           </div>
         </div>
-
-        <p className="mt-5 text-xs text-black/55">
-          Haryana rates reported in 2026, inside municipal limits. Please confirm before you pay. Not legal advice.
-        </p>
       </div>
     </section>
   );

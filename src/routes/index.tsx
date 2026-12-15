@@ -15,6 +15,7 @@ import { TopBar } from "@/components/site/top-bar";
 import { heroImage } from "@/lib/maceo-content";
 import { SiteFooter } from "@/components/site/site-footer";
 import { ReviewsSection } from "@/components/site/reviews-section";
+import { Preloader } from "@/components/site/preloader";
 
 /* TODO: replace with your real domain before launch (used for canonical, og:url, og:image). */
 const SITE_URL = "https://www.example.com";
@@ -76,10 +77,12 @@ export const Route = createFileRoute("/")({
       { rel: "canonical", href: SITE_URL },
       { rel: "preload", as: "image", href: heroImage, type: "image/webp", fetchPriority: "high" },
     ],
-    scripts: [{
-      type: "application/ld+json",
-      children: `{"@context":"https://schema.org","@graph":[{"@type":"ApartmentComplex","name":"TARC Maceo","description":"Gated residential community on 15.58 acres in Sector 91, Gurugram, developed by Anant Raj (TARC).","url":"${SITE_URL}","telephone":"${PHONE}","numberOfAccommodationUnits":788,"address":{"@type":"PostalAddress","streetAddress":"Sector 91, Meoka","addressLocality":"Gurugram","addressRegion":"Haryana","postalCode":"122505","addressCountry":"IN"},"amenityFeature":[{"@type":"LocationFeatureSpecification","name":"Lily pond and seating","value":true},{"@type":"LocationFeatureSpecification","name":"Covered parking","value":true}]},{"@type":"Organization","name":"TARC Maceo","url":"${SITE_URL}","telephone":"${PHONE}"},{"@type":"WebSite","name":"TARC Maceo","url":"${SITE_URL}"}]}`,
-    }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(STRUCTURED_DATA),
+      },
+    ],
   }),
   component: Index,
 });
@@ -87,9 +90,12 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <div className="min-h-screen overflow-x-clip bg-background text-foreground">
+      {/* Gravity-drop logo loader: covers the page until it is ready, then slides away */}
+      <Preloader />
+
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-foreground focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-background"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[110] focus:rounded-full focus:bg-foreground focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-background"
       >
         Skip to content
       </a>
@@ -102,7 +108,6 @@ function Index() {
         <ResidencesSection />
         <PopularChoiceSection />
         <AmenitiesSection />
-        {/* Next: Amenities, Steps, EMI, Location, FAQ, Contact. Add each here as it is built. */}
         <GallerySection />
         <HowBuyingWorksSection />
         <LocationSection />
@@ -110,7 +115,6 @@ function Index() {
         <FaqSection />
         <SiteFooter />
       </main>
-
     </div>
   );
 }
